@@ -156,7 +156,6 @@ export async function onRequestPost(context) {
       reservationId,
       paymentType: offering.payment_type,
       amountCents: finalAmount,
-      recordEvent: false,
       eventType: "reserved",
     });
   } catch {
@@ -164,6 +163,7 @@ export async function onRequestPost(context) {
       reservationId,
       paymentType: offering.payment_type,
       amountCents: finalAmount,
+      recordEvent: false,
     }).catch(() => {});
     await env.PAYMENTS_DB.prepare(
       "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
@@ -188,6 +188,7 @@ export async function onRequestPost(context) {
         // This live account accepts HandyPay destination payments rather than
         // direct charges. Platform mode returns no connected-account ID.
         charge_scope: "platform",
+        pass_fees_to_customer: true,
         description: finalLabel,
         metadata: {
           reservation_id: reservationId,
@@ -251,14 +252,45 @@ export async function onRequestPost(context) {
     return json({ error: "Unable to start secure checkout. Please try again." }, 502);
   }
 
+  const chargedAmount = Number.isSafeInteger(intent.amount) && intent.amount >= finalAmount
+    ? intent.amount
+    : finalAmount;
+  const processingFee = chargedAmount - finalAmount;
+
+  if (processingFee > 0) {
+    const feeAdjustment = await env.PAYMENTS_DB.prepare(
+      `UPDATE checkout_allocation
+          SET used_cents = used_cents + ?
+        WHERE id = 1
+          AND used_cents <= limit_cents - ?`,
+    )
+      .bind(processingFee, processingFee)
+      .run();
+
+    if (feeAdjustment.meta.changes === 1) {
+      await recordAllocationEvent(env.PAYMENTS_DB, {
+        reservationId,
+        paymentType: offering.payment_type,
+        amountCents: processingFee,
+        eventType: "reconciled",
+        handypayIntentId: intent.payment_intent_id,
+      });
+    } else {
+      console.error("Unable to record HandyPay fee gross-up against checkout capacity", {
+        reservationId,
+        chargedAmount,
+        processingFee,
+      });
+    }
+  }
+
   await env.PAYMENTS_DB.prepare(
     `UPDATE checkout_reservations
-        SET handypay_intent_id = ?, status = 'checkout_ready'
+        SET handypay_intent_id = ?, amount_cents = ?, status = 'checkout_ready'
       WHERE id = ?`,
   )
-    .bind(intent.payment_intent_id, reservationId)
-    .run()
-    .catch((error) => console.error("Unable to link allocation audit event to PaymentIntent", { reservationId, error: error?.message }));
+    .bind(intent.payment_intent_id, chargedAmount, reservationId)
+    .run();
 
   await env.PAYMENTS_DB.prepare(
     `UPDATE checkout_allocation_events
@@ -275,5 +307,7 @@ export async function onRequestPost(context) {
     clientSecret: intent.client_secret,
     publishableKey: intent.publishable_key,
     stripeAccount: intent.stripe_account,
+    amountCents: chargedAmount,
+    processingFeeCents: processingFee,
   });
 }

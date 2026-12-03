@@ -34,11 +34,12 @@ export async function onRequestPost({ params, env }) {
     return json({ clientSecret: request.client_secret, publishableKey: request.publishable_key, stripeAccount: request.stripe_account });
   }
 
-  const response = await fetch(HANDYPAY_URL, { method: "POST", headers: { Authorization: `Bearer ${env.HANDYPAY_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": request.id }, body: JSON.stringify({ amount: request.amount_cents, currency: request.currency, charge_scope: "platform", description: request.description, metadata: { payment_request_id: request.id } }) }).catch(() => null);
+  const response = await fetch(HANDYPAY_URL, { method: "POST", headers: { Authorization: `Bearer ${env.HANDYPAY_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": request.id }, body: JSON.stringify({ amount: request.amount_cents, currency: request.currency, charge_scope: "platform", pass_fees_to_customer: true, description: request.description, metadata: { payment_request_id: request.id } }) }).catch(() => null);
   const payload = response && await response.json().catch(() => null);
   const intent = payload?.data;
   if (!response?.ok || !payload?.success || !intent?.payment_intent_id || !intent?.client_secret || !intent?.publishable_key) return json({ error: "Unable to start checkout. Please try again." }, 502);
 
-  await env.PAYMENTS_DB.prepare(`UPDATE payment_requests SET handypay_intent_id = ?, client_secret = ?, publishable_key = ?, stripe_account = ?, status = 'checkout_ready' WHERE id = ? AND status IN ('open', 'failed')`).bind(intent.payment_intent_id, intent.client_secret, intent.publishable_key, intent.stripe_account ?? null, request.id).run();
-  return json({ clientSecret: intent.client_secret, publishableKey: intent.publishable_key, stripeAccount: intent.stripe_account ?? null });
+  const chargedAmount = Number.isSafeInteger(intent.amount) && intent.amount >= request.amount_cents ? intent.amount : request.amount_cents;
+  await env.PAYMENTS_DB.prepare(`UPDATE payment_requests SET amount_cents = ?, handypay_intent_id = ?, client_secret = ?, publishable_key = ?, stripe_account = ?, status = 'checkout_ready' WHERE id = ? AND status IN ('open', 'failed')`).bind(chargedAmount, intent.payment_intent_id, intent.client_secret, intent.publishable_key, intent.stripe_account ?? null, request.id).run();
+  return json({ clientSecret: intent.client_secret, publishableKey: intent.publishable_key, stripeAccount: intent.stripe_account ?? null, amountCents: chargedAmount, processingFeeCents: chargedAmount - request.amount_cents });
 }
