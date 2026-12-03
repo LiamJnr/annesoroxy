@@ -169,7 +169,7 @@ async function checkPaymentStatus() {
 
     checks += 1;
     if (checks >= maximumChecks) {
-      showFinal("Still confirming…", "Your payment may still complete shortly. Please refresh this page in a moment.", false);
+      showFinal("Payment is still pending.", "We haven’t confirmed payment yet. Please keep this page open or refresh shortly—do not resend payment unless instructed.", false);
       return;
     }
 
@@ -218,7 +218,7 @@ async function checkPrivateRequestStatus() {
       return;
     }
     checks += 1;
-    if (checks >= maximumChecks) return showFinal("Still confirming…", "Your payment may still complete shortly. Please refresh this page in a moment.", false);
+    if (checks >= maximumChecks) return showFinal("Payment is still pending.", "We haven’t confirmed payment yet. Please keep this page open or refresh shortly—do not resend payment unless instructed.", false);
     window.setTimeout(checkPrivateRequestStatus, 2000);
   } catch {
     showFinal("Confirmation is temporarily unavailable.", "Please check back shortly.", false);

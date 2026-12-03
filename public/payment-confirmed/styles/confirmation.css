@@ -57,6 +57,12 @@ body {
   flex-shrink: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
 .mark .spinner {
   font-size: 1.55rem;
   color: var(--paper);
