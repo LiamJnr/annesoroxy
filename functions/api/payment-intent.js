@@ -2,8 +2,19 @@ const HANDYPAY_PAYMENT_INTENTS_URL = "https://api.handypay.me/api/v1/payment-int
 const VALID_PAYMENT_TYPES = new Set(["custom", "tip"]);
 const CUSTOM_CONTENT_BASE_AMOUNT_CENTS = 500;
 
-async function releaseSharedAllocation(database, amountCents) {
+async function recordAllocationEvent(database, { reservationId = null, paymentType = null, amountCents, eventType, handypayIntentId = null }) {
   await database
+    .prepare(
+      `INSERT INTO checkout_allocation_events
+        (id, reservation_id, payment_type, amount_cents, event_type, handypay_intent_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(crypto.randomUUID(), reservationId, paymentType, amountCents, eventType, handypayIntentId, Date.now())
+    .run();
+}
+
+async function releaseSharedAllocation(database, { reservationId, paymentType, amountCents, recordEvent = true }) {
+  const release = await database
     .prepare(
       `UPDATE checkout_allocation
           SET used_cents = used_cents - ?
@@ -11,8 +22,16 @@ async function releaseSharedAllocation(database, amountCents) {
           AND used_cents >= ?`,
     )
     .bind(amountCents, amountCents)
-    .run()
-    .catch(() => {});
+    .run();
+
+  if (recordEvent && release.meta.changes === 1) {
+    await recordAllocationEvent(database, {
+      reservationId,
+      paymentType,
+      amountCents: -amountCents,
+      eventType: "released",
+    });
+  }
 }
 
 function json(body, status = 200) {
@@ -123,7 +142,34 @@ export async function onRequestPost(context) {
       .bind(reservationId, offering.payment_type, finalAmount, offering.currency, Number(isPriority), Number(includesPremadeAccess), createdAt)
       .run();
   } catch {
-    await releaseSharedAllocation(env.PAYMENTS_DB, finalAmount);
+    await releaseSharedAllocation(env.PAYMENTS_DB, {
+      reservationId,
+      paymentType: offering.payment_type,
+      amountCents: finalAmount,
+      recordEvent: false,
+    }).catch(() => {});
+    return json({ error: "Unable to start secure checkout. Please try again." }, 503);
+  }
+
+  try {
+    await recordAllocationEvent(env.PAYMENTS_DB, {
+      reservationId,
+      paymentType: offering.payment_type,
+      amountCents: finalAmount,
+      recordEvent: false,
+      eventType: "reserved",
+    });
+  } catch {
+    await releaseSharedAllocation(env.PAYMENTS_DB, {
+      reservationId,
+      paymentType: offering.payment_type,
+      amountCents: finalAmount,
+    }).catch(() => {});
+    await env.PAYMENTS_DB.prepare(
+      "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
+    )
+      .bind(reservationId)
+      .run();
     return json({ error: "Unable to start secure checkout. Please try again." }, 503);
   }
 
@@ -152,7 +198,11 @@ export async function onRequestPost(context) {
       }),
     });
   } catch {
-    await releaseSharedAllocation(env.PAYMENTS_DB, finalAmount);
+    await releaseSharedAllocation(env.PAYMENTS_DB, {
+      reservationId,
+      paymentType: offering.payment_type,
+      amountCents: finalAmount,
+    }).catch(() => {});
     await env.PAYMENTS_DB.prepare(
       "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
     )
@@ -169,7 +219,11 @@ export async function onRequestPost(context) {
       errorMessage: handypayPayload?.error?.message ?? null,
       requestId: handypayPayload?.request_id ?? null,
     });
-    await releaseSharedAllocation(env.PAYMENTS_DB, finalAmount);
+    await releaseSharedAllocation(env.PAYMENTS_DB, {
+      reservationId,
+      paymentType: offering.payment_type,
+      amountCents: finalAmount,
+    }).catch(() => {});
     await env.PAYMENTS_DB.prepare(
       "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
     )
@@ -184,7 +238,11 @@ export async function onRequestPost(context) {
       status: handypayResponse.status,
       requestId: handypayPayload?.request_id ?? null,
     });
-    await releaseSharedAllocation(env.PAYMENTS_DB, finalAmount);
+    await releaseSharedAllocation(env.PAYMENTS_DB, {
+      reservationId,
+      paymentType: offering.payment_type,
+      amountCents: finalAmount,
+    }).catch(() => {});
     await env.PAYMENTS_DB.prepare(
       "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
     )
@@ -197,6 +255,16 @@ export async function onRequestPost(context) {
     `UPDATE checkout_reservations
         SET handypay_intent_id = ?, status = 'checkout_ready'
       WHERE id = ?`,
+  )
+    .bind(intent.payment_intent_id, reservationId)
+    .run()
+    .catch((error) => console.error("Unable to link allocation audit event to PaymentIntent", { reservationId, error: error?.message }));
+
+  await env.PAYMENTS_DB.prepare(
+    `UPDATE checkout_allocation_events
+        SET handypay_intent_id = ?
+      WHERE reservation_id = ?
+        AND event_type = 'reserved'`,
   )
     .bind(intent.payment_intent_id, reservationId)
     .run();

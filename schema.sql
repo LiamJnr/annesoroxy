@@ -22,6 +22,23 @@ CREATE TABLE IF NOT EXISTS checkout_allocation (
   CHECK (used_cents <= limit_cents)
 );
 
+-- Append-only audit trail for changes to the shared checkout allocation.
+CREATE TABLE IF NOT EXISTS checkout_allocation_events (
+  id TEXT PRIMARY KEY,
+  reservation_id TEXT,
+  payment_type TEXT,
+  amount_cents INTEGER NOT NULL CHECK (amount_cents != 0),
+  event_type TEXT NOT NULL CHECK (event_type IN ('reserved', 'released', 'reconciled')),
+  handypay_intent_id TEXT,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_checkout_allocation_events_reservation
+  ON checkout_allocation_events(reservation_id);
+
+CREATE INDEX IF NOT EXISTS idx_checkout_allocation_events_intent
+  ON checkout_allocation_events(handypay_intent_id);
+
 CREATE TABLE IF NOT EXISTS checkout_reservations (
   id TEXT PRIMARY KEY,
   payment_type TEXT NOT NULL REFERENCES payment_offerings(payment_type),
