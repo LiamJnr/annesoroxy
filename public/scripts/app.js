@@ -1,9 +1,11 @@
 import { createCheckoutController } from "./checkout-controller.js?v=20261124-5";
 import { paymentOptions, stripeAppearance } from "./config.js?v=20261124-4";
 import { createCheckoutUi } from "./checkout-ui.js?v=20261124-5";
+import { initMediaCarousel } from "./carousel.js?v=20261204-2";
 
 const ui = createCheckoutUi();
 const checkout = createCheckoutController({ ui, appearance: stripeAppearance });
+initMediaCarousel();
 
 const customToggle = document.querySelector("#custom-toggle");
 const customTray = document.querySelector("#custom-tray");

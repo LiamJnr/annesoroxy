@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261203-2" />
+    <link rel="stylesheet" href="styles.css?v=20261204-2" />
   </head>
   <body>
     <main class="landing">
@@ -20,11 +20,16 @@
           <h1 id="headline">You know who I am<br />and you know <em>why</em> you’re here.</h1>
         </div>
 
-        <div class="media-placeholder">
-          <video class="display-video" autoplay loop muted playsinline preload="metadata" aria-label="Creator video preview">
-            <source src="media/display-video.mp4" type="video/mp4" />
-          </video>
-          <span class="media-index">01 / 01</span>
+        <div class="media-placeholder" aria-roledescription="carousel" aria-label="Creator media preview">
+          <div class="media-track">
+            <video class="media-item" autoplay loop muted playsinline preload="metadata" aria-label="Creator video preview">
+              <source src="media/display-video.mp4" type="video/mp4" />
+            </video>
+            <img class="media-item" src="media/display-image.webp" alt="Creator preview" decoding="async" />
+            <video class="media-item" loop muted playsinline preload="metadata" aria-label="Creator video preview 2">
+              <source src="media/display-video2.mp4" type="video/mp4" />
+            </video>
+          </div>
         </div>
 
         <div class="actions" role="radiogroup" aria-label="Choose how to support Roxy">
@@ -114,6 +119,6 @@
         <span>ALL RIGHTS RESERVED</span>
       </footer>
     </main>
-    <script type="module" src="scripts/app.js?v=20261203-2"></script>
+    <script type="module" src="scripts/app.js?v=20261204-2"></script>
   </body>
 </html>
