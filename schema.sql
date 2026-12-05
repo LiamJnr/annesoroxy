@@ -25,6 +25,14 @@ CREATE TABLE IF NOT EXISTS checkout_reservations (
 CREATE INDEX IF NOT EXISTS idx_checkout_reservations_intent
   ON checkout_reservations(handypay_intent_id);
 
+-- At most two Turnstile-verified embedded checkout starts per visitor IP in
+-- each 15-minute window. The IP is stored only as a keyed HMAC digest.
+CREATE TABLE IF NOT EXISTS checkout_attempt_limits (
+  ip_hash TEXT PRIMARY KEY,
+  window_started_at INTEGER NOT NULL,
+  attempt_count INTEGER NOT NULL CHECK (attempt_count >= 0)
+);
+
 CREATE TABLE IF NOT EXISTS payment_requests (
   id TEXT PRIMARY KEY,
   token TEXT NOT NULL UNIQUE,

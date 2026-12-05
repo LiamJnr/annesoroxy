@@ -7,6 +7,9 @@ const PASS_OFFERINGS = {
   promo_5mo: { payment_type: "promo_5mo", label: "Holidays Promo (5 Months)", amount_cents: 3999, currency: "usd" },
 };
 const TURNSTILE_SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const CHECKOUT_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+const MAX_CHECKOUT_ATTEMPTS_PER_WINDOW = 2;
+const encoder = new TextEncoder();
 
 async function hasValidTurnstileToken(request, token, secret) {
   if (typeof token !== "string" || !token || !secret) return false;
@@ -29,6 +32,44 @@ async function hasValidTurnstileToken(request, token, secret) {
   } catch {
     return false;
   }
+}
+
+async function hashClientIp(ipAddress, secret) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = new Uint8Array(
+    await crypto.subtle.sign("HMAC", key, encoder.encode(ipAddress)),
+  );
+  return Array.from(signature, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function claimCheckoutAttempt(database, ipHash, now) {
+  const windowExpiresAt = now - CHECKOUT_ATTEMPT_WINDOW_MS;
+  const result = await database
+    .prepare(
+      `INSERT INTO checkout_attempt_limits (ip_hash, window_started_at, attempt_count)
+       VALUES (?, ?, 1)
+       ON CONFLICT(ip_hash) DO UPDATE SET
+         window_started_at = CASE
+           WHEN checkout_attempt_limits.window_started_at <= ? THEN excluded.window_started_at
+           ELSE checkout_attempt_limits.window_started_at
+         END,
+         attempt_count = CASE
+           WHEN checkout_attempt_limits.window_started_at <= ? THEN 1
+           ELSE checkout_attempt_limits.attempt_count + 1
+         END
+       WHERE checkout_attempt_limits.window_started_at <= ?
+          OR checkout_attempt_limits.attempt_count < ?`,
+    )
+    .bind(ipHash, now, windowExpiresAt, windowExpiresAt, windowExpiresAt, MAX_CHECKOUT_ATTEMPTS_PER_WINDOW)
+    .run();
+
+  return result.meta.changes === 1;
 }
 
 function json(body, status = 200) {
@@ -56,6 +97,10 @@ export async function onRequestPost(context) {
     return json({ error: "Checkout protection is not configured yet." }, 503);
   }
 
+  if (!env.CHECKOUT_RATE_LIMIT_SECRET) {
+    return json({ error: "Checkout protection is not configured yet." }, 503);
+  }
+
   let payload;
   try {
     payload = await request.json();
@@ -66,15 +111,6 @@ export async function onRequestPost(context) {
   const paymentType = payload?.paymentType;
   if (!VALID_PAYMENT_TYPES.has(paymentType)) {
     return json({ error: "That payment option is unavailable." }, 400);
-  }
-
-  const turnstileValid = await hasValidTurnstileToken(
-    request,
-    payload?.turnstileToken,
-    env.TURNSTILE_SECRET_KEY,
-  );
-  if (!turnstileValid) {
-    return json({ error: "Please complete the security check before continuing." }, 400);
   }
 
   const rawHandle = typeof payload?.snapchatHandle === "string"
@@ -128,6 +164,29 @@ export async function onRequestPost(context) {
     finalAmount += (isPriority ? 1699 : 0) + (includesPremadeAccess ? 1000 : 0);
     const addOns = [isPriority && "Priority push", includesPremadeAccess && "Pre-made access"].filter(Boolean);
     if (addOns.length) finalLabel = `${offering.label} (${addOns.join(" + ")})`;
+  }
+
+  const turnstileValid = await hasValidTurnstileToken(
+    request,
+    payload?.turnstileToken,
+    env.TURNSTILE_SECRET_KEY,
+  );
+  if (!turnstileValid) {
+    return json({ error: "Please complete the security check before continuing." }, 400);
+  }
+
+  const clientIp = request.headers.get("CF-Connecting-IP");
+  if (!clientIp) {
+    return json({ error: "Checkout protection could not identify this request. Please try again." }, 503);
+  }
+
+  const attemptAllowed = await claimCheckoutAttempt(
+    env.PAYMENTS_DB,
+    await hashClientIp(clientIp, env.CHECKOUT_RATE_LIMIT_SECRET),
+    Date.now(),
+  );
+  if (!attemptAllowed) {
+    return json({ error: "Please wait 15 minutes before starting another checkout." }, 429);
   }
 
   const reservationId = crypto.randomUUID();

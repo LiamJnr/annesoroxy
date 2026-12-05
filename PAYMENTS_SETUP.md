@@ -16,8 +16,11 @@ Create a Cloudflare Turnstile widget for the public checkout hostname. In Cloudf
 
 - `TURNSTILE_SITE_KEY` as a plain-text variable. The browser receives this public widget key through `/api/checkout-config` only when checkout opens.
 - `TURNSTILE_SECRET_KEY` as an encrypted secret. The payment Function uses it server-side to validate every checkout token before creating a HandyPay PaymentIntent.
+- `CHECKOUT_RATE_LIMIT_SECRET` as an encrypted secret containing a random value. It is used only to create a non-reversible HMAC digest of an IP address for the checkout-start limit.
 
 Turnstile is intentionally checked immediately before the embedded fields are loaded. Its token is single-use and expires after five minutes, so an unsuccessful checkout attempt resets the widget before allowing a retry.
+
+Run `migrations/0011_checkout_attempt_rate_limit.sql` against the target D1 database before deploying the rate-limit code. Each IP may start at most two Turnstile-verified embedded checkouts in a rolling 15-minute window. The third request is rejected before a HandyPay PaymentIntent is created.
 
 The next client-side integration will call this endpoint only after the visitor selects an option, then use the returned `clientSecret`, `publishableKey`, and `stripeAccount` to mount the embedded checkout fields.
 
