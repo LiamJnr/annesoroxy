@@ -2,7 +2,7 @@
 -- Values are intentionally not seeded: set business-approved price and checkout limits yourself.
 
 CREATE TABLE IF NOT EXISTS payment_offerings (
-  payment_type TEXT PRIMARY KEY CHECK (payment_type IN ('custom', 'premade', 'tip')),
+  payment_type TEXT PRIMARY KEY CHECK (payment_type IN ('custom', 'premade', 'tip', 'house_1mo', 'promo_3mo', 'promo_5mo')),
   label TEXT NOT NULL,
   amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
   currency TEXT NOT NULL CHECK (length(currency) = 3),
