@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261204-3" />
+    <link rel="stylesheet" href="styles.css?v=20261205-1" />
   </head>
   <body>
     <main class="landing">
@@ -34,9 +34,9 @@
 
         <div class="actions" role="radiogroup" aria-label="Choose how to support Roxy">
           <div class="support-card" id="custom-card">
-            <button class="action-card" type="button" role="radio" aria-checked="false" id="custom-toggle" aria-expanded="false" aria-controls="custom-tray">
+            <button class="action-card" type="button" role="radio" aria-checked="false" id="custom-toggle" aria-expanded="false" aria-controls="custom-tray" disabled>
               <span class="action-card__label">Request custom content</span>
-              <span class="action-card__detail">Get on my list</span>
+              <span class="action-card__detail">Temporarily paused — message me on Snapchat</span>
             </button>
             <div class="custom-tray" id="custom-tray" hidden aria-label="Custom content queue">
               <div class="queue-status">
@@ -53,16 +53,16 @@
                   <strong>+$10.00</strong>
                 </button>
               </div>
-              <button class="custom-submit" type="button" id="custom-submit">
+              <button class="custom-submit" type="button" id="custom-submit" disabled>
                 <span>Continue with request ($5.00)</span>
               </button>
             </div>
           </div>
 
           <div class="support-card" id="tip-card">
-            <button class="action-card" type="button" role="radio" aria-checked="false" id="tip-toggle" aria-expanded="false" aria-controls="tip-tray">
+            <button class="action-card" type="button" role="radio" aria-checked="false" id="tip-toggle" aria-expanded="false" aria-controls="tip-tray" disabled>
               <span class="action-card__label">Leave a little something</span>
-              <span class="action-card__detail">Spoil me a little</span>
+              <span class="action-card__detail">Temporarily paused — check back soon</span>
             </button>
             <div class="tip-tray" id="tip-tray" hidden aria-label="Choose tip amount">
               <div class="tip-segmented" role="radiogroup" aria-label="Select tip amount">
@@ -91,7 +91,7 @@
                 </div>
                 <p class="tip-custom-hint" id="tip-custom-hint">Min $5 · Max $1,000</p>
               </div>
-              <button class="tip-submit" type="button" id="tip-submit">
+              <button class="tip-submit" type="button" id="tip-submit" disabled>
                 <span>Continue with $25</span>
               </button>
             </div>

@@ -128,6 +128,19 @@ h1 em { color: var(--purple); }
   background: var(--paper);
 }
 
+.action-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.action-card:disabled:hover {
+  color: var(--ink);
+}
+
+.support-card:has(.action-card:disabled):hover {
+  border-color: var(--line);
+}
+
 .action-card__label { font-size: 0.79rem; font-weight: 500; letter-spacing: 0.03em; }
 .action-card__detail { color: rgba(16, 16, 15, 0.62); font-size: 0.64rem; letter-spacing: 0.04em; }
 

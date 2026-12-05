@@ -48,8 +48,14 @@ export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: { Allow: "OPTIONS, POST" } });
 }
 
+const CHECKOUT_PAUSED = true;
+
 export async function onRequestPost(context) {
   const { request, env } = context;
+
+  if (CHECKOUT_PAUSED) {
+    return json({ error: "Checkout is temporarily paused while I update the site. Message me on Snapchat!" }, 503);
+  }
 
   if (!env.PAYMENTS_DB || !env.HANDYPAY_API_KEY) {
     return json({ error: "Payments are not configured yet." }, 503);
