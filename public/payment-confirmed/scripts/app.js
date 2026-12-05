@@ -65,6 +65,14 @@ function showFinal(heading, detail, isSuccess = false) {
   }
 }
 
+const RECEIPT_LABELS = {
+  house_1mo: "Join Roxanne’s House (1 Month)",
+  promo_3mo: "Holidays Promo (3 Months)",
+  promo_5mo: "Holidays Promo (5 Months)",
+  premade: "Pre-made Content",
+  custom: "Custom Content Request",
+};
+
 function renderReceipt(payment) {
   if (!receiptCard) return;
 
@@ -72,11 +80,7 @@ function renderReceipt(payment) {
   const formattedAmount = formatCurrency(payment.amountCents, payment.currency);
 
   if (receiptItem) {
-    if (payment.description) {
-      receiptItem.textContent = payment.description;
-    } else {
-      receiptItem.textContent = payment.paymentType === "premade" ? "Pre-made Content" : "Custom Content Request";
-    }
+    receiptItem.textContent = payment.description || RECEIPT_LABELS[payment.paymentType] || "Custom Content Request";
   }
 
   if (receiptPriorityRow) {

@@ -7,38 +7,6 @@ const PASS_OFFERINGS = {
   promo_5mo: { payment_type: "promo_5mo", label: "Holidays Promo (5 Months)", amount_cents: 3999, currency: "usd" },
 };
 
-async function recordAllocationEvent(database, { reservationId = null, paymentType = null, amountCents, eventType, handypayIntentId = null }) {
-  await database
-    .prepare(
-      `INSERT INTO checkout_allocation_events
-        (id, reservation_id, payment_type, amount_cents, event_type, handypay_intent_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(crypto.randomUUID(), reservationId, paymentType, amountCents, eventType, handypayIntentId, Date.now())
-    .run();
-}
-
-async function releaseSharedAllocation(database, { reservationId, paymentType, amountCents, recordEvent = true }) {
-  const release = await database
-    .prepare(
-      `UPDATE checkout_allocation
-          SET used_cents = used_cents - ?
-        WHERE id = 1
-          AND used_cents >= ?`,
-    )
-    .bind(amountCents, amountCents)
-    .run();
-
-  if (recordEvent && release.meta.changes === 1) {
-    await recordAllocationEvent(database, {
-      reservationId,
-      paymentType,
-      amountCents: -amountCents,
-      eventType: "released",
-    });
-  }
-}
-
 function json(body, status = 200) {
   return Response.json(body, {
     status,
@@ -53,12 +21,10 @@ export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: { Allow: "OPTIONS, POST" } });
 }
 
-const CHECKOUT_PAUSED = false;
-
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  if (CHECKOUT_PAUSED) {
+  if (env.PAYMENTS_ENABLED !== "true") {
     return json({ error: "Checkout is temporarily paused while I update the site. Message me on Snapchat!" }, 503);
   }
 
@@ -131,25 +97,6 @@ export async function onRequestPost(context) {
     if (addOns.length) finalLabel = `${offering.label} (${addOns.join(" + ")})`;
   }
 
-  // HandyPay allocates a single shared monetary balance when an embedded
-  // checkout is initiated. Claim the full amount atomically only after all
-  // browser-supplied selections have been validated.
-  const allocationClaim = await env.PAYMENTS_DB.prepare(
-    `UPDATE checkout_allocation
-        SET used_cents = used_cents + ?
-      WHERE id = 1
-        AND used_cents <= limit_cents - ?`,
-  )
-    .bind(finalAmount, finalAmount)
-    .run();
-
-  if (allocationClaim.meta.changes !== 1) {
-    return json(
-      { error: "Checkout capacity is unavailable right now.", code: "allocation_unavailable" },
-      409,
-    );
-  }
-
   const reservationId = crypto.randomUUID();
   const createdAt = Date.now();
 
@@ -168,40 +115,6 @@ export async function onRequestPost(context) {
       amountCents: finalAmount,
       error: error instanceof Error ? error.message : String(error),
     });
-    await releaseSharedAllocation(env.PAYMENTS_DB, {
-      reservationId,
-      paymentType: offering.payment_type,
-      amountCents: finalAmount,
-      recordEvent: false,
-    }).catch(() => {});
-    return json({ error: "Unable to start secure checkout. Please try again." }, 503);
-  }
-
-  try {
-    await recordAllocationEvent(env.PAYMENTS_DB, {
-      reservationId,
-      paymentType: offering.payment_type,
-      amountCents: finalAmount,
-      eventType: "reserved",
-    });
-  } catch (error) {
-    console.error("Unable to record checkout allocation reservation", {
-      reservationId,
-      paymentType: offering.payment_type,
-      amountCents: finalAmount,
-      error: error instanceof Error ? error.message : String(error),
-    });
-    await releaseSharedAllocation(env.PAYMENTS_DB, {
-      reservationId,
-      paymentType: offering.payment_type,
-      amountCents: finalAmount,
-      recordEvent: false,
-    }).catch(() => {});
-    await env.PAYMENTS_DB.prepare(
-      "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
-    )
-      .bind(reservationId)
-      .run();
     return json({ error: "Unable to start secure checkout. Please try again." }, 503);
   }
 
@@ -232,11 +145,6 @@ export async function onRequestPost(context) {
       }),
     });
   } catch {
-    await releaseSharedAllocation(env.PAYMENTS_DB, {
-      reservationId,
-      paymentType: offering.payment_type,
-      amountCents: finalAmount,
-    }).catch(() => {});
     await env.PAYMENTS_DB.prepare(
       "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
     )
@@ -253,11 +161,6 @@ export async function onRequestPost(context) {
       errorMessage: handypayPayload?.error?.message ?? null,
       requestId: handypayPayload?.request_id ?? null,
     });
-    await releaseSharedAllocation(env.PAYMENTS_DB, {
-      reservationId,
-      paymentType: offering.payment_type,
-      amountCents: finalAmount,
-    }).catch(() => {});
     await env.PAYMENTS_DB.prepare(
       "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
     )
@@ -272,11 +175,6 @@ export async function onRequestPost(context) {
       status: handypayResponse.status,
       requestId: handypayPayload?.request_id ?? null,
     });
-    await releaseSharedAllocation(env.PAYMENTS_DB, {
-      reservationId,
-      paymentType: offering.payment_type,
-      amountCents: finalAmount,
-    }).catch(() => {});
     await env.PAYMENTS_DB.prepare(
       "UPDATE checkout_reservations SET status = 'creation_failed' WHERE id = ?",
     )
@@ -290,48 +188,12 @@ export async function onRequestPost(context) {
     : finalAmount;
   const processingFee = chargedAmount - finalAmount;
 
-  if (processingFee > 0) {
-    const feeAdjustment = await env.PAYMENTS_DB.prepare(
-      `UPDATE checkout_allocation
-          SET used_cents = used_cents + ?
-        WHERE id = 1
-          AND used_cents <= limit_cents - ?`,
-    )
-      .bind(processingFee, processingFee)
-      .run();
-
-    if (feeAdjustment.meta.changes === 1) {
-      await recordAllocationEvent(env.PAYMENTS_DB, {
-        reservationId,
-        paymentType: offering.payment_type,
-        amountCents: processingFee,
-        eventType: "reconciled",
-        handypayIntentId: intent.payment_intent_id,
-      });
-    } else {
-      console.error("Unable to record HandyPay fee gross-up against checkout capacity", {
-        reservationId,
-        chargedAmount,
-        processingFee,
-      });
-    }
-  }
-
   await env.PAYMENTS_DB.prepare(
     `UPDATE checkout_reservations
         SET handypay_intent_id = ?, amount_cents = ?, status = 'checkout_ready'
       WHERE id = ?`,
   )
     .bind(intent.payment_intent_id, chargedAmount, reservationId)
-    .run();
-
-  await env.PAYMENTS_DB.prepare(
-    `UPDATE checkout_allocation_events
-        SET handypay_intent_id = ?
-      WHERE reservation_id = ?
-        AND event_type = 'reserved'`,
-  )
-    .bind(intent.payment_intent_id, reservationId)
     .run();
 
   // HandyPay documents these as the only browser-safe fields for embedded checkout.

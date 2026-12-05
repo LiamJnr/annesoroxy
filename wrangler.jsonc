@@ -1,5 +1,4 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "annesoroxy",
   "pages_build_output_dir": "./public",
   "d1_databases": [
