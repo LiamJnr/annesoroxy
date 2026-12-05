@@ -1,6 +1,8 @@
 export const SPINNER_SVG = `<svg class="spinner" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32" aria-hidden="true"><path d="M0 0h32v32H0z" fill="none" /><path fill="currentColor" d="M16 3a3 3 0 1 0 .002 6.002A3 3 0 0 0 16 3M8.937 6.438a2.5 2.5 0 0 0-2.5 2.5c0 1.378 1.122 2.5 2.5 2.5a2.5 2.5 0 0 0 0-5m14.126 1.5c-.551 0-1 .449-1 1s.449 1 1 1s1-.45 1-1c0-.551-.45-1-1-1M6 13.75a2.25 2.25 0 1 0 .001 4.501A2.25 2.25 0 0 0 6 13.75m20 1a1.25 1.25 0 1 0-.002 2.498A1.25 1.25 0 0 0 26 14.75M8.937 21.063c-1.105 0-2 .894-2 2a1.999 1.999 0 1 0 4 0c0-1.106-.894-2-2-2m14.126.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 0 0 0-3M16 24.25c-.965 0-1.75.785-1.75 1.75s.785 1.75 1.75 1.75s1.75-.785 1.75-1.75s-.785-1.75-1.75-1.75" /></svg>`;
 
 export function createCheckoutUi() {
+  const modal = document.querySelector("#checkout-modal");
+  const backdrop = document.querySelector("#checkout-backdrop");
   const panel = document.querySelector("#checkout-panel");
   const title = document.querySelector("#checkout-title");
   const closeButton = document.querySelector(".checkout-panel__close");
@@ -31,19 +33,21 @@ export function createCheckoutUi() {
   }
 
   return {
+    backdrop,
     closeButton,
     form,
     paymentElementTarget,
     setPanelTitle(value) { title.textContent = value; },
     openPanel() {
-      panel.classList.add("is-open");
-      panel.setAttribute("aria-hidden", "false");
-      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      modal?.classList.add("is-open");
+      modal?.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
     },
     closePanel() {
       removeStatus();
-      panel.classList.remove("is-open");
-      panel.setAttribute("aria-hidden", "true");
+      modal?.classList.remove("is-open");
+      modal?.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
     },
     setStatus(message, isError = false) {
       if (!message) {

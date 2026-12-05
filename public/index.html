@@ -3,22 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Independent creator — custom content, pre-made work, and supporter tips." />
+    <meta name="description" content="Independent creator — exclusive access, custom content, and supporter tips." />
     <title>Roxy — Private Access</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261205-1" />
+    <link rel="stylesheet" href="styles.css?v=20261205-2" />
   </head>
   <body>
     <main class="landing">
-      <div class="wordmark" aria-label="Roxy home">ROXY / 01</div>
-
       <section class="stage" aria-labelledby="headline">
-        <div class="copy">
-          <p class="eyebrow">PRIVATE ACCESS · 2026</p>
-          <h1 id="headline">You know who I am<br />and you know <em>why</em> you’re here.</h1>
-        </div>
+        <header class="copy">
+          <h1 id="headline">You know who I am and<br />you know <em>why</em> you’re here</h1>
+        </header>
 
         <div class="media-placeholder" aria-roledescription="carousel" aria-label="Creator media preview">
           <div class="media-track">
@@ -32,69 +28,129 @@
           </div>
         </div>
 
-        <div class="actions" role="radiogroup" aria-label="Choose how to support Roxy">
-          <div class="support-card" id="custom-card">
-            <button class="action-card" type="button" role="radio" aria-checked="false" id="custom-toggle" aria-expanded="false" aria-controls="custom-tray" disabled>
-              <span class="action-card__label">Request custom content</span>
-              <span class="action-card__detail">Temporarily paused — message me on Snapchat</span>
+        <div class="content-column">
+          <p class="subscriber-count"><strong>1.3k+</strong> active subscribers</p>
+
+          <div class="promo-stack" aria-label="Membership and holiday promos">
+            <button class="promo-pill promo-pill--purple" type="button" data-payment-type="house_1mo">
+              <span class="promo-pill__icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                  <path d="M0 0h24v24H0z" fill="none" />
+                  <path fill="currentColor" d="M12 2C9.243 2 7 4.243 7 7v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7c0-2.757-2.243-5-5-5M9 7c0-1.654 1.346-3 3-3s3 1.346 3 3v3H9zm4 10.723V20h-2v-2.277a1.993 1.993 0 0 1 .567-3.677A2 2 0 0 1 14 16a1.99 1.99 0 0 1-1 1.723" />
+                </svg>
+              </span>
+              <span class="promo-pill__label">Join Roxanne’s House</span>
+              <span class="promo-pill__price">$8.99<small>/1mo</small></span>
             </button>
-            <div class="custom-tray" id="custom-tray" hidden aria-label="Custom content queue">
-              <div class="queue-status">
-                <span class="queue-status__dot" aria-hidden="true"></span>
-                <p class="queue-status__text">You’re currently <strong id="queue-number">#14</strong> on my custom list.</p>
-              </div>
-              <div class="add-on-options" aria-label="Optional custom content add-ons">
-                <button class="add-on-option" type="button" role="checkbox" aria-checked="false" data-custom-addon="priority">
-                  <span class="add-on-option__copy"><span>Priority push</span><small>Skip ahead to the front of my queue</small></span>
-                  <strong>+$16.99</strong>
-                </button>
-                <button class="add-on-option" type="button" role="checkbox" aria-checked="false" data-custom-addon="premade-access">
-                  <span class="add-on-option__copy"><span>Pre-made access</span><small>Let’s have fun while you wait</small></span>
-                  <strong>+$10.00</strong>
-                </button>
-              </div>
-              <button class="custom-submit" type="button" id="custom-submit" disabled>
-                <span>Continue with request ($5.00)</span>
-              </button>
-            </div>
+
+            <button class="promo-pill promo-pill--red" type="button" data-payment-type="promo_3mo">
+              <span class="promo-pill__icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                  <path d="M0 0h24v24H0z" fill="none" />
+                  <g fill="currentColor" fill-rule="evenodd">
+                    <path d="m12.24 3.03l-.72.14l-.72.23l-.64.29l-.78.47l-.58.45l-.61.59l-.56.64l-.73 1.04l-.79 1.52l-.37.88l-.49 1.52l-.22.88l-.32 1.76l-.18 2l.02.16l.09.1l.16.05h9.52l.16-.02l.13-.13v-.16l-.7-1.6l-.32-.88l-.34-1.12l-.39-1.92l-.11-.88l.06-.32l.15-.24l.24-.17l.32-.06l.29.07l.27.21l.41.59l.43.48l.5.4l.26.04l.11-.12l.29-.95l.21-.41l.35-.48l.24-.26l.56-.45l.8-.41l.1-.24l-.16-.4l-.32-.56l-.53-.72l-.62-.64l-.47-.38l-.54-.34l-.74-.34l-.56-.18l-.56-.11l-.88-.07ZM2.72 16.86l-.16.09l-.25.41l-.2.56l-.09.48l.01.72l.09.48l.17.48l.38.64l.29.33l.4.34l.72.39l.64.17l.56.05l13.92-.03l.64-.16l.4-.18l.48-.3l.32-.29l.24-.26l.31-.46l.22-.48l.15-.64l.04-.48l-.03-.4l-.15-.64l-.36-.72l-.18-.11l-.1.03l-.38.31l-.4.06H3.52l-.32-.06l-.4-.31Z" />
+                    <path d="m19.04 8.3l-.4.12l-.4.22l-.38.32l-.24.32l-.21.4l-.1.32l-.06.48l.04.4l.13.48l.22.4l.27.32l.33.28l.4.22l.48.13l.4.04l.48-.06l.4-.13l.4-.23l.32-.28l.24-.29l.22-.4l.12-.4l.05-.48l-.05-.4l-.11-.4l-.2-.4l-.26-.32l-.37-.32l-.36-.2l-.48-.15l-.48-.04Z" />
+                  </g>
+                </svg>
+              </span>
+              <span class="promo-pill__label">Holidays Promo</span>
+              <span class="promo-pill__price">$19.99<small>/3mo</small></span>
+            </button>
+
+            <button class="promo-pill promo-pill--red" type="button" data-payment-type="promo_5mo">
+              <span class="promo-pill__icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                  <path d="M0 0h24v24H0z" fill="none" />
+                  <g fill="currentColor" fill-rule="evenodd">
+                    <path d="m12.24 3.03l-.72.14l-.72.23l-.64.29l-.78.47l-.58.45l-.61.59l-.56.64l-.73 1.04l-.79 1.52l-.37.88l-.49 1.52l-.22.88l-.32 1.76l-.18 2l.02.16l.09.1l.16.05h9.52l.16-.02l.13-.13v-.16l-.7-1.6l-.32-.88l-.34-1.12l-.39-1.92l-.11-.88l.06-.32l.15-.24l.24-.17l.32-.06l.29.07l.27.21l.41.59l.43.48l.5.4l.26.04l.11-.12l.29-.95l.21-.41l.35-.48l.24-.26l.56-.45l.8-.41l.1-.24l-.16-.4l-.32-.56l-.53-.72l-.62-.64l-.47-.38l-.54-.34l-.74-.34l-.56-.18l-.56-.11l-.88-.07ZM2.72 16.86l-.16.09l-.25.41l-.2.56l-.09.48l.01.72l.09.48l.17.48l.38.64l.29.33l.4.34l.72.39l.64.17l.56.05l13.92-.03l.64-.16l.4-.18l.48-.3l.32-.29l.24-.26l.31-.46l.22-.48l.15-.64l.04-.48l-.03-.4l-.15-.64l-.36-.72l-.18-.11l-.1.03l-.38.31l-.4.06H3.52l-.32-.06l-.4-.31Z" />
+                    <path d="m19.04 8.3l-.4.12l-.4.22l-.38.32l-.24.32l-.21.4l-.1.32l-.06.48l.04.4l.13.48l.22.4l.27.32l.33.28l.4.22l.48.13l.4.04l.48-.06l.4-.13l.4-.23l.32-.28l.24-.29l.22-.4l.12-.4l.05-.48l-.05-.4l-.11-.4l-.2-.4l-.26-.32l-.37-.32l-.36-.2l-.48-.15l-.48-.04Z" />
+                  </g>
+                </svg>
+              </span>
+              <span class="promo-pill__label">Holidays Promo</span>
+              <span class="promo-pill__price">$39.99<small>/5mo</small></span>
+            </button>
           </div>
 
-          <div class="support-card" id="tip-card">
-            <button class="action-card" type="button" role="radio" aria-checked="false" id="tip-toggle" aria-expanded="false" aria-controls="tip-tray" disabled>
-              <span class="action-card__label">Leave a little something</span>
-              <span class="action-card__detail">Temporarily paused — check back soon</span>
+          <div class="section-divider" aria-hidden="true"></div>
+
+          <p class="secondary-prompt">Make a custom request or show me<br />some love with a tip down here</p>
+
+          <div class="tile-grid" role="radiogroup" aria-label="Custom request or tip">
+            <button class="action-card" type="button" role="radio" aria-checked="false" id="custom-toggle" aria-expanded="false" aria-controls="custom-tray">
+              <span class="action-card__icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                  <path d="M0 0h24v24H0z" fill="none" />
+                  <g fill="none">
+                    <path fill="currentColor" d="M1.79 11.36c0-2.13 0-3.19.4-4a4 4 0 0 1 1.87-1.89c.82-.39 1.88-.39 4-.39s3.19 0 4 .4a4 4 0 0 1 1.89 1.87c.39.82.39 1.88.39 4v1.3c0 2.12 0 3.18-.4 4a4 4 0 0 1-1.87 1.88c-.82.39-1.88.39-4 .39s-3.19 0-4-.4a4 4 0 0 1-1.89-1.87c-.39-.82-.39-1.88-.39-4zm20.46 2.22v-3.1c0-1.37 0-2.06-.31-2.46a1.5 1.5 0 0 0-.89-.56c-.5-.1-1.12.2-2.35.8c-.53.25-.8.38-.99.58a2 2 0 0 0-.31.5c-.1.26-.1.55-.1 1.14v3.1c0 .6 0 .9.1 1.16q.1.27.32.5c.2.2.47.33 1 .58c1.24.57 1.85.86 2.34.75q.54-.12.88-.55c.3-.4.3-1.08.3-2.44" />
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M22.25 10.48v3.1c0 1.36 0 2.03-.3 2.44a1.5 1.5 0 0 1-.89.55c-.49.11-1.1-.18-2.33-.75a3 3 0 0 1-1-.58a2 2 0 0 1-.33-.5c-.1-.26-.1-.56-.1-1.16v-3.1c0-.59 0-.88.1-1.14q.11-.29.31-.5c.2-.2.46-.33.99-.58c1.23-.6 1.85-.9 2.35-.8q.54.12.89.56c.3.4.3 1.09.3 2.46M8.1 18.92c2.09 0 3.14 0 3.95-.38a4 4 0 0 0 1.9-1.91c.39-.81.39-1.86.39-3.95v-1.36c0-2.09 0-3.14-.38-3.95a4 4 0 0 0-1.91-1.9c-.81-.39-1.86-.39-3.95-.39c-2.1 0-3.14 0-3.96.38a4 4 0 0 0-1.9 1.91c-.39.81-.39 1.86-.39 3.95v1.36c0 2.09 0 3.14.38 3.95a4 4 0 0 0 1.91 1.9c.82.39 1.86.39 3.96.39" />
+                  </g>
+                </svg>
+              </span>
+              <span class="action-card__label">custom request</span>
             </button>
-            <div class="tip-tray" id="tip-tray" hidden aria-label="Choose tip amount">
-              <div class="tip-segmented" role="radiogroup" aria-label="Select tip amount">
-                <span class="tip-segmented__thumb" aria-hidden="true"></span>
-                <button class="tip-pill" type="button" role="radio" aria-checked="false" data-amount="15">$15</button>
-                <button class="tip-pill is-selected" type="button" role="radio" aria-checked="true" data-amount="25">$25</button>
-                <button class="tip-pill" type="button" role="radio" aria-checked="false" data-amount="50">$50</button>
-                <button class="tip-pill" type="button" role="radio" aria-checked="false" data-amount="75">$75</button>
-                <button class="tip-pill" type="button" role="radio" aria-checked="false" data-amount="100">$100</button>
-              </div>
-              <button type="button" class="tip-custom-toggle" id="tip-custom-toggle">Or choose your own amount</button>
-              <div class="tip-custom-field" id="tip-custom-field" hidden>
-                <div class="tip-custom-input-wrap">
-                  <span class="tip-custom-currency" aria-hidden="true">$</span>
-                  <input
-                    type="number"
-                    id="tip-custom-input"
-                    class="tip-custom-input"
-                    inputmode="numeric"
-                    min="5"
-                    max="1000"
-                    step="1"
-                    placeholder="Enter amount (min $5)"
-                    aria-label="Custom tip amount in dollars"
-                  />
-                </div>
-                <p class="tip-custom-hint" id="tip-custom-hint">Min $5 · Max $1,000</p>
-              </div>
-              <button class="tip-submit" type="button" id="tip-submit" disabled>
-                <span>Continue with $25</span>
+
+            <button class="action-card" type="button" role="radio" aria-checked="false" id="tip-toggle" aria-expanded="false" aria-controls="tip-tray">
+              <span class="action-card__icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 56 56">
+                  <path d="M0 0h56v56H0z" fill="none" />
+                  <path fill="currentColor" fill-rule="evenodd" d="M29 30v10c3.519-.316 5-2.287 5-4.89c0-2.507-1.152-3.99-5-5.11m-3-5v-9c-3.273.415-5 2.33-5 4.43s1.364 3.647 5 4.57m2.84.737l1.072.277C35.784 27.423 39 29.917 39 34.836c0 5.658-4.466 8.868-10.16 9.284V48h-2.523v-3.88c-5.672-.439-10.16-3.741-10.317-9.284h4.622c.402 2.702 2.1 4.688 5.695 5.08V29.849l-.916-.231c-5.672-1.363-8.731-3.996-8.731-8.684c0-5.173 4.02-8.591 9.647-9.03V8h2.523v3.903c5.582.462 9.624 3.926 9.803 9.169h-4.645c-.29-2.91-2.3-4.596-5.158-4.966z" />
+                </svg>
+              </span>
+              <span class="action-card__label">spoil me</span>
+            </button>
+          </div>
+
+          <div class="custom-tray" id="custom-tray" hidden aria-label="Custom content queue">
+            <div class="queue-status">
+              <span class="queue-status__dot" aria-hidden="true"></span>
+              <p class="queue-status__text">You’re currently <strong id="queue-number">#14</strong> on my custom list.</p>
+            </div>
+            <div class="add-on-options" aria-label="Optional custom content add-ons">
+              <button class="add-on-option" type="button" role="checkbox" aria-checked="false" data-custom-addon="priority">
+                <span class="add-on-option__copy"><span>Priority push</span><small>Skip ahead to the front of my queue</small></span>
+                <strong>+$16.99</strong>
+              </button>
+              <button class="add-on-option" type="button" role="checkbox" aria-checked="false" data-custom-addon="premade-access">
+                <span class="add-on-option__copy"><span>Pre-made access</span><small>Let’s have fun while you wait</small></span>
+                <strong>+$10.00</strong>
               </button>
             </div>
+            <button class="custom-submit" type="button" id="custom-submit">
+              <span>Continue with request ($5.00)</span>
+            </button>
+          </div>
+
+          <div class="tip-tray" id="tip-tray" hidden aria-label="Choose tip amount">
+            <div class="tip-segmented" role="radiogroup" aria-label="Select tip amount">
+              <span class="tip-segmented__thumb" aria-hidden="true"></span>
+              <button class="tip-pill" type="button" role="radio" aria-checked="false" data-amount="15">$15</button>
+              <button class="tip-pill is-selected" type="button" role="radio" aria-checked="true" data-amount="25">$25</button>
+              <button class="tip-pill" type="button" role="radio" aria-checked="false" data-amount="50">$50</button>
+              <button class="tip-pill" type="button" role="radio" aria-checked="false" data-amount="75">$75</button>
+              <button class="tip-pill" type="button" role="radio" aria-checked="false" data-amount="100">$100</button>
+            </div>
+            <button type="button" class="tip-custom-toggle" id="tip-custom-toggle">Or choose your own amount</button>
+            <div class="tip-custom-field" id="tip-custom-field" hidden>
+              <div class="tip-custom-input-wrap">
+                <span class="tip-custom-currency" aria-hidden="true">$</span>
+                <input
+                  type="number"
+                  id="tip-custom-input"
+                  class="tip-custom-input"
+                  inputmode="numeric"
+                  min="5"
+                  max="1000"
+                  step="1"
+                  placeholder="Enter amount (min $5)"
+                  aria-label="Custom tip amount in dollars"
+                />
+              </div>
+              <p class="tip-custom-hint" id="tip-custom-hint">Min $5 · Max $1,000</p>
+            </div>
+            <button class="tip-submit" type="button" id="tip-submit">
+              <span>Continue with $25</span>
+            </button>
           </div>
 
           <a
@@ -119,28 +175,27 @@
             <span>Find out what I’m about</span>
           </a>
         </div>
-
-        <aside class="checkout-panel" id="checkout-panel" aria-hidden="true" aria-labelledby="checkout-title">
-          <div class="checkout-panel__header">
-            <p class="checkout-panel__eyebrow">PRIVATE ACCESS</p>
-            <button class="checkout-panel__close" type="button" aria-label="Close payment selection">×</button>
-          </div>
-          <h2 id="checkout-title">—</h2>
-          <p class="checkout-fee-note">Processing fee added to payment.</p>
-          <div class="checkout-slot" aria-label="Secure checkout">
-            <form class="checkout-form" id="checkout-form" hidden>
-              <div id="payment-element"></div>
-              <button class="checkout-submit" type="submit">Lock In My Spot</button>
-            </form>
-          </div>
-        </aside>
       </section>
-
-      <footer>
-        <span>INDEPENDENT CREATOR</span>
-        <span>ALL RIGHTS RESERVED</span>
-      </footer>
     </main>
-    <script type="module" src="scripts/app.js?v=20261204-2"></script>
+
+    <div class="checkout-modal" id="checkout-modal" aria-hidden="true">
+      <div class="checkout-backdrop" id="checkout-backdrop"></div>
+      <aside class="checkout-panel" id="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+        <div class="checkout-panel__header">
+          <p class="checkout-panel__eyebrow">PRIVATE ACCESS</p>
+          <button class="checkout-panel__close" type="button" aria-label="Close payment selection">×</button>
+        </div>
+        <h2 id="checkout-title">—</h2>
+        <p class="checkout-fee-note">Processing fee added to payment.</p>
+        <div class="checkout-slot" aria-label="Secure checkout">
+          <form class="checkout-form" id="checkout-form" hidden>
+            <div id="payment-element"></div>
+            <button class="checkout-submit" type="submit">Lock In My Spot</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="scripts/app.js?v=20261205-2"></script>
   </body>
 </html>

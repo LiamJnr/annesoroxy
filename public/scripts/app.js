@@ -1,7 +1,7 @@
-import { createCheckoutController } from "./checkout-controller.js?v=20261124-5";
-import { paymentOptions, stripeAppearance } from "./config.js?v=20261124-4";
-import { createCheckoutUi } from "./checkout-ui.js?v=20261124-5";
-import { initMediaCarousel } from "./carousel.js?v=20261204-2";
+import { createCheckoutController } from "./checkout-controller.js?v=20261205-2";
+import { paymentOptions, stripeAppearance } from "./config.js?v=20261205-2";
+import { createCheckoutUi } from "./checkout-ui.js?v=20261205-2";
+import { initMediaCarousel } from "./carousel.js?v=20261205-2";
 
 const ui = createCheckoutUi();
 const checkout = createCheckoutController({ ui, appearance: stripeAppearance });
@@ -276,15 +276,19 @@ if (tipSubmit) {
 
 document.querySelectorAll("[data-payment-type]").forEach((button) => {
   button.addEventListener("click", () => {
-    selectActionCard(button);
+    selectActionCard(null);
     closeTipTray();
     closeCustomTray();
     const paymentType = button.dataset.paymentType;
-    checkout.select(paymentType, paymentOptions[paymentType]);
+    checkout.select(paymentType, paymentOptions[paymentType], { triggerButton: button });
   });
 });
 
+ui.backdrop?.addEventListener("click", () => checkout.close());
 ui.closeButton.addEventListener("click", () => checkout.close());
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") checkout.close();
+});
 ui.form.addEventListener("submit", (event) => {
   event.preventDefault();
   checkout.submit();

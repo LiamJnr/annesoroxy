@@ -1,6 +1,7 @@
-@import url("styles/tokens.css");
-@import url("styles/base.css");
-@import url("styles/landing.css?v=20261205-1");
-@import url("styles/media.css?v=20261204-2");
-@import url("styles/checkout.css");
-@import url("styles/responsive.css?v=20261204-2");
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url("styles/tokens.css?v=20261205-2");
+@import url("styles/base.css?v=20261205-2");
+@import url("styles/landing.css?v=20261205-2");
+@import url("styles/media.css?v=20261205-2");
+@import url("styles/checkout.css?v=20261205-2");
+@import url("styles/responsive.css?v=20261205-2");

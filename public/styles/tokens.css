@@ -1,8 +1,13 @@
 :root {
-  --ink: #10100f;
-  --paper: #f4f0e8;
+  --ink: #111111;
+  --muted: #767676;
+  --paper: #ffffff;
+  --surface: #f2f2f2;
+  --surface-hover: #eaeaea;
   --purple: #6b35d9;
-  --purple-deep: #351476;
-  --purple-pale: #e5dcff;
-  --line: rgba(16, 16, 15, 0.17);
+  --purple-deep: #5322b8;
+  --purple-pale: #f2ecff;
+  --promo-red: #df2929;
+  --promo-red-deep: #c41c1c;
+  --line: rgba(17, 17, 17, 0.1);
 }

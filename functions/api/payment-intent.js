@@ -1,6 +1,11 @@
 const HANDYPAY_PAYMENT_INTENTS_URL = "https://api.handypay.me/api/v1/payment-intents";
-const VALID_PAYMENT_TYPES = new Set(["custom", "tip"]);
+const VALID_PAYMENT_TYPES = new Set(["custom", "tip", "house_1mo", "promo_3mo", "promo_5mo"]);
 const CUSTOM_CONTENT_BASE_AMOUNT_CENTS = 500;
+const PASS_OFFERINGS = {
+  house_1mo: { payment_type: "house_1mo", label: "Join Roxanne’s House (1 Month)", amount_cents: 899, currency: "usd" },
+  promo_3mo: { payment_type: "promo_3mo", label: "Holidays Promo (3 Months)", amount_cents: 1999, currency: "usd" },
+  promo_5mo: { payment_type: "promo_5mo", label: "Holidays Promo (5 Months)", amount_cents: 3999, currency: "usd" },
+};
 
 async function recordAllocationEvent(database, { reservationId = null, paymentType = null, amountCents, eventType, handypayIntentId = null }) {
   await database
@@ -48,7 +53,7 @@ export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: { Allow: "OPTIONS, POST" } });
 }
 
-const CHECKOUT_PAUSED = true;
+const CHECKOUT_PAUSED = false;
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -73,7 +78,7 @@ export async function onRequestPost(context) {
     return json({ error: "That payment option is unavailable." }, 400);
   }
 
-  const offering = await env.PAYMENTS_DB.prepare(
+  const dbOffering = await env.PAYMENTS_DB.prepare(
     `SELECT payment_type, label, amount_cents, currency
        FROM payment_offerings
       WHERE payment_type = ?
@@ -81,6 +86,8 @@ export async function onRequestPost(context) {
   )
     .bind(paymentType)
     .first();
+
+  const offering = dbOffering || PASS_OFFERINGS[paymentType];
 
   if (!offering) {
     return json({ error: "This payment option is not configured." }, 503);

@@ -1,8 +1,9 @@
 .media-placeholder {
   position: relative;
-  grid-area: media;
+  width: 100%;
+  max-width: 560px;
   aspect-ratio: 6 / 5;
-  min-height: 430px;
+  margin: 0 auto;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 24%, #000 76%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 24%, #000 76%, transparent 100%);
