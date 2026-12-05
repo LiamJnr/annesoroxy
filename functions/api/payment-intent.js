@@ -161,7 +161,13 @@ export async function onRequestPost(context) {
     )
       .bind(reservationId, offering.payment_type, finalAmount, offering.currency, Number(isPriority), Number(includesPremadeAccess), createdAt)
       .run();
-  } catch {
+  } catch (error) {
+    console.error("Unable to create checkout reservation", {
+      reservationId,
+      paymentType: offering.payment_type,
+      amountCents: finalAmount,
+      error: error instanceof Error ? error.message : String(error),
+    });
     await releaseSharedAllocation(env.PAYMENTS_DB, {
       reservationId,
       paymentType: offering.payment_type,
@@ -178,7 +184,13 @@ export async function onRequestPost(context) {
       amountCents: finalAmount,
       eventType: "reserved",
     });
-  } catch {
+  } catch (error) {
+    console.error("Unable to record checkout allocation reservation", {
+      reservationId,
+      paymentType: offering.payment_type,
+      amountCents: finalAmount,
+      error: error instanceof Error ? error.message : String(error),
+    });
     await releaseSharedAllocation(env.PAYMENTS_DB, {
       reservationId,
       paymentType: offering.payment_type,
