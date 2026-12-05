@@ -18,6 +18,13 @@ SELECT payment_type, label, amount_cents, currency, active
 DROP TABLE payment_offerings;
 ALTER TABLE payment_offerings_new RENAME TO payment_offerings;
 
+INSERT OR IGNORE INTO payment_offerings
+  (payment_type, label, amount_cents, currency, active)
+VALUES
+  ('house_1mo', 'Join Roxanne’s House (1 Month)', 899, 'usd', 1),
+  ('promo_3mo', 'Holidays Promo (3 Months)', 1999, 'usd', 1),
+  ('promo_5mo', 'Holidays Promo (5 Months)', 3999, 'usd', 1);
+
 DROP TABLE IF EXISTS checkout_allocation_events;
 DROP TABLE IF EXISTS checkout_allocation;
 
