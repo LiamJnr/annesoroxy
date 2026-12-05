@@ -220,6 +220,15 @@
   color: #b91c1c;
 }
 
+.turnstile-slot {
+  min-height: 65px;
+  overflow: hidden;
+}
+
+.turnstile-slot:empty {
+  display: none;
+}
+
 .snapchat-step .checkout-submit {
   margin-top: 0.25rem;
 }

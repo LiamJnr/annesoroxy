@@ -6,6 +6,30 @@ const PASS_OFFERINGS = {
   promo_3mo: { payment_type: "promo_3mo", label: "Holidays Promo (3 Months)", amount_cents: 1999, currency: "usd" },
   promo_5mo: { payment_type: "promo_5mo", label: "Holidays Promo (5 Months)", amount_cents: 3999, currency: "usd" },
 };
+const TURNSTILE_SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+async function hasValidTurnstileToken(request, token, secret) {
+  if (typeof token !== "string" || !token || !secret) return false;
+
+  const formData = new FormData();
+  formData.append("secret", secret);
+  formData.append("response", token);
+  formData.append("idempotency_key", crypto.randomUUID());
+
+  const clientIp = request.headers.get("CF-Connecting-IP");
+  if (clientIp) formData.append("remoteip", clientIp);
+
+  try {
+    const response = await fetch(TURNSTILE_SITEVERIFY_URL, {
+      method: "POST",
+      body: formData,
+    });
+    const result = await response.json().catch(() => null);
+    return response.ok && result?.success === true && result.action === "payment_intent";
+  } catch {
+    return false;
+  }
+}
 
 function json(body, status = 200) {
   return Response.json(body, {
@@ -28,6 +52,10 @@ export async function onRequestPost(context) {
     return json({ error: "Payments are not configured yet." }, 503);
   }
 
+  if (!env.TURNSTILE_SECRET_KEY) {
+    return json({ error: "Checkout protection is not configured yet." }, 503);
+  }
+
   let payload;
   try {
     payload = await request.json();
@@ -38,6 +66,15 @@ export async function onRequestPost(context) {
   const paymentType = payload?.paymentType;
   if (!VALID_PAYMENT_TYPES.has(paymentType)) {
     return json({ error: "That payment option is unavailable." }, 400);
+  }
+
+  const turnstileValid = await hasValidTurnstileToken(
+    request,
+    payload?.turnstileToken,
+    env.TURNSTILE_SECRET_KEY,
+  );
+  if (!turnstileValid) {
+    return json({ error: "Please complete the security check before continuing." }, 400);
   }
 
   const rawHandle = typeof payload?.snapchatHandle === "string"

@@ -10,6 +10,15 @@ This project includes `POST /api/payment-intent` as a Cloudflare Pages Function.
 4. In Cloudflare Pages > Settings > Variables and Secrets, add `HANDYPAY_API_KEY` as an encrypted secret for both Preview and Production. Never place it in a client-side file.
 5. Keep each payment type inactive until its price and currency are confirmed. Set `active = 1` only when it should create checkout sessions.
 
+## Checkout protection
+
+Create a Cloudflare Turnstile widget for the public checkout hostname. In Cloudflare Pages > Settings > Variables and Secrets, add:
+
+- `TURNSTILE_SITE_KEY` as a plain-text variable. The browser receives this public widget key through `/api/checkout-config` only when checkout opens.
+- `TURNSTILE_SECRET_KEY` as an encrypted secret. The payment Function uses it server-side to validate every checkout token before creating a HandyPay PaymentIntent.
+
+Turnstile is intentionally checked immediately before the embedded fields are loaded. Its token is single-use and expires after five minutes, so an unsuccessful checkout attempt resets the widget before allowing a retry.
+
 The next client-side integration will call this endpoint only after the visitor selects an option, then use the returned `clientSecret`, `publishableKey`, and `stripeAccount` to mount the embedded checkout fields.
 
 ## Webhook confirmation

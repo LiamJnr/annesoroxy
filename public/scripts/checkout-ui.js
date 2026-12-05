@@ -10,12 +10,72 @@ export function createCheckoutUi() {
   const snapchatInput = document.querySelector("#snapchat-handle");
   const snapchatHint = document.querySelector("#snapchat-hint");
   const snapchatContinue = document.querySelector("#snapchat-continue");
+  const turnstileSlot = document.querySelector("#turnstile-slot");
   const form = document.querySelector("#checkout-form");
   const paymentElementTarget = document.querySelector("#payment-element");
   const submitButton = form?.querySelector(".checkout-submit");
 
   let statusEl = null;
   let currentSubmitLabel = "Lock In My Spot";
+  let turnstileLoader;
+  let turnstileWidgetId;
+  let turnstileToken = "";
+
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (turnstileLoader) return turnstileLoader;
+
+    turnstileLoader = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("Security check could not load."));
+      script.onerror = () => reject(new Error("Security check could not load."));
+      document.head.append(script);
+    });
+
+    return turnstileLoader;
+  }
+
+  async function renderTurnstile() {
+    if (!turnstileSlot || turnstileWidgetId !== undefined) return;
+
+    try {
+      const configResponse = await fetch("/api/checkout-config", { cache: "no-store" });
+      const config = await configResponse.json().catch(() => null);
+      if (!configResponse.ok || !config?.turnstileSiteKey) {
+        throw new Error(config?.error || "Checkout protection is not configured yet.");
+      }
+
+      const turnstile = await loadTurnstile();
+      turnstileWidgetId = turnstile.render(turnstileSlot, {
+        sitekey: config.turnstileSiteKey,
+        action: "payment_intent",
+        theme: "light",
+        size: "flexible",
+        callback(token) { turnstileToken = token; },
+        "expired-callback"() {
+          turnstileToken = "";
+          turnstile.reset(turnstileWidgetId);
+        },
+        "error-callback"() { turnstileToken = ""; },
+      });
+    } catch (error) {
+      setSnapchatError(error.message || "Security check could not load. Please try again.");
+    }
+  }
+
+  function resetTurnstile() {
+    turnstileToken = "";
+    if (turnstileWidgetId !== undefined && window.turnstile) window.turnstile.reset(turnstileWidgetId);
+  }
+
+  function removeTurnstile() {
+    turnstileToken = "";
+    if (turnstileWidgetId !== undefined && window.turnstile) window.turnstile.remove(turnstileWidgetId);
+    turnstileWidgetId = undefined;
+    turnstileSlot?.replaceChildren();
+  }
 
   function getOrCreateStatus() {
     if (!statusEl && slot) {
@@ -35,6 +95,11 @@ export function createCheckoutUi() {
     }
   }
 
+  function setSnapchatError(message = "") {
+    if (snapchatHint) snapchatHint.textContent = message;
+    if (message) snapchatInput?.focus();
+  }
+
   return {
     backdrop,
     closeButton,
@@ -49,6 +114,7 @@ export function createCheckoutUi() {
     },
     closePanel() {
       removeStatus();
+      removeTurnstile();
       modal?.classList.remove("is-open");
       modal?.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
@@ -62,6 +128,7 @@ export function createCheckoutUi() {
       }
       if (snapchatForm) snapchatForm.hidden = false;
       if (form) form.hidden = true;
+      renderTurnstile();
       window.setTimeout(() => snapchatInput?.focus(), 40);
     },
     hideSnapchatStep() {
@@ -70,10 +137,9 @@ export function createCheckoutUi() {
     getSnapchatHandle() {
       return (snapchatInput?.value || "").trim().replace(/^@+/, "");
     },
-    setSnapchatError(message = "") {
-      if (snapchatHint) snapchatHint.textContent = message;
-      if (message) snapchatInput?.focus();
-    },
+    getTurnstileToken() { return turnstileToken; },
+    resetTurnstile,
+    setSnapchatError,
     setSnapchatLoading(isLoading) {
       if (!snapchatContinue) return;
       snapchatContinue.disabled = isLoading;

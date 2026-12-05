@@ -52,6 +52,7 @@ export function createCheckoutController({ ui, appearance }) {
       const checkout = await createPaymentIntent(paymentType, {
         ...apiOptions,
         snapchatHandle: handle,
+        turnstileToken: ui.getTurnstileToken(),
       });
       const Stripe = await loadStripe();
       if (currentAttempt !== attempt) return;
@@ -74,6 +75,7 @@ export function createCheckoutController({ ui, appearance }) {
       ui.setStatus("");
     } catch (error) {
       if (currentAttempt !== attempt) return;
+      ui.resetTurnstile();
       ui.setSnapchatError(error.message || "Checkout could not be prepared. Please try again.");
     } finally {
       ui.setSnapchatLoading(false);
