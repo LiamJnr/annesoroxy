@@ -8,5 +8,16 @@
       "database_name": "roxy-payments",
       "database_id": "d0558fa9-e89e-4db5-8342-9eea6c72bb95"
     }
-  ]
+  ],
+  "env": {
+    "preview": {
+      "d1_databases": [
+        {
+          "binding": "PAYMENTS_DB",
+          "database_name": "roxy-payments-preview",
+          "database_id": "188544ff-f5c3-4b1a-81e5-00252a042ff6"
+        }
+      ]
+    }
+  }
 }
