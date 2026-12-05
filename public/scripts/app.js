@@ -331,3 +331,47 @@ async function syncOfferingsAvailability() {
 }
 
 syncOfferingsAvailability();
+
+function initSubscriberCounter() {
+  const el = document.querySelector("#subscriber-count");
+  if (!el) return;
+
+  const BASE_COUNT = 9167;
+  const MAX_SESSION_GAIN = 15;
+  const STORAGE_KEY = "roxy_subscriber_count";
+
+  let count = parseInt(sessionStorage.getItem(STORAGE_KEY) || "", 10);
+  if (isNaN(count) || count < BASE_COUNT) count = BASE_COUNT;
+  el.textContent = count.toLocaleString("en-US");
+
+  let ticks = 0;
+  let timerId = null;
+
+  function scheduleNext() {
+    if (ticks >= MAX_SESSION_GAIN) return;
+    const delayMs = Math.floor(Math.random() * (11000 - 4000 + 1)) + 4000;
+    timerId = window.setTimeout(() => {
+      if (document.hidden) {
+        scheduleNext();
+        return;
+      }
+      count += 1;
+      ticks += 1;
+      sessionStorage.setItem(STORAGE_KEY, String(count));
+      el.textContent = count.toLocaleString("en-US");
+      el.classList.add("is-ticking");
+      window.setTimeout(() => el.classList.remove("is-ticking"), 280);
+      scheduleNext();
+    }, delayMs);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && timerId === null && ticks < MAX_SESSION_GAIN) {
+      scheduleNext();
+    }
+  });
+
+  scheduleNext();
+}
+
+initSubscriberCounter();
