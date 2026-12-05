@@ -27,7 +27,7 @@ const tipSubmit = document.querySelector("#tip-submit");
 
 let isPriority = false;
 let includesPremadeAccess = false;
-let isCustomOpen = true;
+let isCustomOpen = false;
 let selectedTipAmount = 25;
 let isCustomTip = false;
 const CUSTOM_BASE_PRICE = 5.0;

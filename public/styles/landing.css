@@ -210,27 +210,15 @@ h1 em {
 }
 
 .action-card__status {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.12rem;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--muted);
   text-align: center;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .action-card__status[hidden] {
   display: none;
-}
-
-.action-card__status strong {
-  font-size: 0.66rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.action-card__status small {
-  font-size: 0.62rem;
-  color: var(--muted);
 }
 
 .action-card__icon {
