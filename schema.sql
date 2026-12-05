@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS payment_requests (
   client_secret TEXT,
   publishable_key TEXT,
   stripe_account TEXT,
+  checkout_attempt INTEGER NOT NULL DEFAULT 0 CHECK (checkout_attempt >= 0),
   created_at INTEGER NOT NULL,
   expires_at INTEGER,
   paid_at INTEGER
