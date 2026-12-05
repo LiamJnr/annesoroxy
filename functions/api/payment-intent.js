@@ -78,6 +78,13 @@ export async function onRequestPost(context) {
     return json({ error: "That payment option is unavailable." }, 400);
   }
 
+  const rawHandle = typeof payload?.snapchatHandle === "string"
+    ? payload.snapchatHandle.trim().replace(/^@+/, "")
+    : "";
+  if (!/^[a-zA-Z0-9._-]{3,15}$/.test(rawHandle)) {
+    return json({ error: "Please enter a valid Snapchat username." }, 400);
+  }
+
   const dbOffering = await env.PAYMENTS_DB.prepare(
     `SELECT payment_type, label, amount_cents, currency
        FROM payment_offerings
@@ -206,6 +213,7 @@ export async function onRequestPost(context) {
         metadata: {
           reservation_id: reservationId,
           payment_type: offering.payment_type,
+          snapchat_handle: `@${rawHandle}`,
           priority: String(isPriority),
           premade_access: String(includesPremadeAccess),
         },

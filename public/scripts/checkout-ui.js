@@ -3,13 +3,16 @@ export const SPINNER_SVG = `<svg class="spinner" xmlns="http://www.w3.org/2000/s
 export function createCheckoutUi() {
   const modal = document.querySelector("#checkout-modal");
   const backdrop = document.querySelector("#checkout-backdrop");
-  const panel = document.querySelector("#checkout-panel");
   const title = document.querySelector("#checkout-title");
   const closeButton = document.querySelector(".checkout-panel__close");
   const slot = document.querySelector(".checkout-slot");
+  const snapchatForm = document.querySelector("#snapchat-step");
+  const snapchatInput = document.querySelector("#snapchat-handle");
+  const snapchatHint = document.querySelector("#snapchat-hint");
+  const snapchatContinue = document.querySelector("#snapchat-continue");
   const form = document.querySelector("#checkout-form");
   const paymentElementTarget = document.querySelector("#payment-element");
-  const submitButton = document.querySelector(".checkout-submit");
+  const submitButton = form?.querySelector(".checkout-submit");
 
   let statusEl = null;
   let currentSubmitLabel = "Lock In My Spot";
@@ -35,6 +38,7 @@ export function createCheckoutUi() {
   return {
     backdrop,
     closeButton,
+    snapchatForm,
     form,
     paymentElementTarget,
     setPanelTitle(value) { title.textContent = value; },
@@ -48,6 +52,36 @@ export function createCheckoutUi() {
       modal?.classList.remove("is-open");
       modal?.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
+    },
+    showSnapchatStep() {
+      removeStatus();
+      if (snapchatHint) snapchatHint.textContent = "";
+      if (snapchatContinue) {
+        snapchatContinue.disabled = false;
+        snapchatContinue.textContent = "Continue to Payment";
+      }
+      if (snapchatForm) snapchatForm.hidden = false;
+      if (form) form.hidden = true;
+      window.setTimeout(() => snapchatInput?.focus(), 40);
+    },
+    hideSnapchatStep() {
+      if (snapchatForm) snapchatForm.hidden = true;
+    },
+    getSnapchatHandle() {
+      return (snapchatInput?.value || "").trim().replace(/^@+/, "");
+    },
+    setSnapchatError(message = "") {
+      if (snapchatHint) snapchatHint.textContent = message;
+      if (message) snapchatInput?.focus();
+    },
+    setSnapchatLoading(isLoading) {
+      if (!snapchatContinue) return;
+      snapchatContinue.disabled = isLoading;
+      if (isLoading) {
+        snapchatContinue.innerHTML = `<span class="button-spinner-wrap">${SPINNER_SVG}</span><span>Getting things ready…</span>`;
+      } else {
+        snapchatContinue.textContent = "Continue to Payment";
+      }
     },
     setStatus(message, isError = false) {
       if (!message) {
@@ -65,16 +99,17 @@ export function createCheckoutUi() {
     },
     showForm() {
       removeStatus();
-      form.hidden = false;
+      if (form) form.hidden = false;
     },
     hideForm() {
-      form.hidden = true;
+      if (form) form.hidden = true;
     },
     setSubmitLabel(text) {
       currentSubmitLabel = text;
-      submitButton.textContent = text;
+      if (submitButton) submitButton.textContent = text;
     },
     setSubmitting(isSubmitting) {
+      if (!submitButton) return;
       submitButton.disabled = isSubmitting;
       if (isSubmitting) {
         submitButton.innerHTML = `<span class="button-spinner-wrap">${SPINNER_SVG}</span><span>Securing your spot…</span>`;

@@ -1,8 +1,10 @@
 import { createPaymentIntent } from "./payment-api.js?v=20261124-3";
 import { createStripeClient, loadStripe } from "./stripe-loader.js?v=20261124-3";
-import { SPINNER_SVG } from "./checkout-ui.js?v=20261205-2";
+
+const SNAPCHAT_HANDLE_PATTERN = /^[a-zA-Z0-9._-]{3,15}$/;
 
 export function createCheckoutController({ ui, appearance }) {
+  let pendingSelection;
   let activeCheckout;
   let mountedPaymentElement;
   let attempt = 0;
@@ -17,33 +19,49 @@ export function createCheckoutController({ ui, appearance }) {
     ui.paymentElementTarget.replaceChildren();
   }
 
-  async function select(paymentType, label, options = {}) {
+  function select(paymentType, label, options = {}) {
     if (isPreparing) return;
 
-    const currentAttempt = ++attempt;
-    isPreparing = true;
+    attempt += 1;
+    const { triggerButton: _triggerButton, ...apiOptions } = options;
+    pendingSelection = { paymentType, label, apiOptions };
 
-    const { triggerButton, ...apiOptions } = options;
-    const originalTriggerHtml = triggerButton ? triggerButton.innerHTML : "";
-    if (triggerButton) {
-      triggerButton.disabled = true;
-      triggerButton.innerHTML = `<span class="button-spinner-wrap">${SPINNER_SVG}</span><span>Loading…</span>`;
-    }
-
+    clearMountedCheckout();
     ui.setPanelTitle(label);
     ui.setSubmitLabel(paymentType === "tip" ? "Send Love" : "Lock In My Spot");
     ui.openPanel();
-    clearMountedCheckout();
-    ui.setLoading("Getting things ready for you…");
+    ui.showSnapchatStep();
+  }
+
+  async function submitSnapchat() {
+    if (!pendingSelection || isPreparing) return;
+
+    const handle = ui.getSnapchatHandle();
+    if (!SNAPCHAT_HANDLE_PATTERN.test(handle)) {
+      ui.setSnapchatError("Enter a valid Snapchat username (3–15 letters, numbers, ., _, or -).");
+      return;
+    }
+
+    ui.setSnapchatError("");
+    const currentAttempt = ++attempt;
+    isPreparing = true;
+    ui.setSnapchatLoading(true);
 
     try {
-      const checkout = await createPaymentIntent(paymentType, apiOptions);
+      const { paymentType, apiOptions } = pendingSelection;
+      const checkout = await createPaymentIntent(paymentType, {
+        ...apiOptions,
+        snapchatHandle: handle,
+      });
       const Stripe = await loadStripe();
       if (currentAttempt !== attempt) return;
 
       const stripe = createStripeClient(Stripe, checkout.publishableKey, checkout.stripeAccount);
       const elements = stripe.elements({ clientSecret: checkout.clientSecret, appearance });
       const paymentElement = elements.create("payment");
+
+      ui.hideSnapchatStep();
+      ui.showForm();
       paymentElement.mount(ui.paymentElementTarget);
 
       if (currentAttempt !== attempt) {
@@ -53,16 +71,12 @@ export function createCheckoutController({ ui, appearance }) {
 
       mountedPaymentElement = paymentElement;
       activeCheckout = { stripe, elements, reservationId: checkout.reservationId };
-      ui.showForm();
-      ui.setStatus("Ready.");
+      ui.setStatus("");
     } catch (error) {
       if (currentAttempt !== attempt) return;
-      ui.setStatus(error.message || "Checkout could not be prepared.", true);
+      ui.setSnapchatError(error.message || "Checkout could not be prepared. Please try again.");
     } finally {
-      if (triggerButton && originalTriggerHtml) {
-        triggerButton.disabled = false;
-        triggerButton.innerHTML = originalTriggerHtml;
-      }
+      ui.setSnapchatLoading(false);
       if (currentAttempt === attempt) isPreparing = false;
     }
   }
@@ -71,6 +85,7 @@ export function createCheckoutController({ ui, appearance }) {
     attempt += 1;
     isPreparing = false;
     isSubmitting = false;
+    pendingSelection = undefined;
     clearMountedCheckout();
     ui.closePanel();
   }
@@ -80,7 +95,7 @@ export function createCheckoutController({ ui, appearance }) {
 
     isSubmitting = true;
     ui.setSubmitting(true);
-    ui.setLoading("Securing your spot…");
+    ui.setStatus("");
 
     try {
       const validation = await activeCheckout.elements.submit();
@@ -112,5 +127,5 @@ export function createCheckoutController({ ui, appearance }) {
     }
   }
 
-  return { close, select, submit };
+  return { close, select, submit, submitSnapchat };
 }

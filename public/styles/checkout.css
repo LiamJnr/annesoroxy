@@ -146,6 +146,84 @@
   padding: 0.25rem 0 0;
 }
 
+.snapchat-step[hidden],
+.checkout-form[hidden] {
+  display: none;
+}
+
+.snapchat-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.snapchat-step__prompt {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.snapchat-step__sub {
+  margin: -0.25rem 0 0.2rem;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.snapchat-step__input-wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 100vh;
+  background: #fafafa;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.snapchat-step__input-wrap:focus-within {
+  border-color: var(--purple);
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(107, 53, 217, 0.15);
+}
+
+.snapchat-step__at {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--purple);
+  margin-right: 0.3rem;
+  user-select: none;
+}
+
+.snapchat-step__input {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  padding: 0.45rem 0;
+  outline: none;
+}
+
+.snapchat-step__input::placeholder {
+  color: rgba(17, 17, 17, 0.36);
+}
+
+.snapchat-step__hint {
+  min-height: 1rem;
+  margin: 0;
+  font-size: 0.7rem;
+  color: #b91c1c;
+}
+
+.snapchat-step .checkout-submit {
+  margin-top: 0.25rem;
+}
+
 .checkout-submit {
   display: flex;
   justify-content: center;

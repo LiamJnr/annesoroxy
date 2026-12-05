@@ -7,7 +7,7 @@
     <title>Roxy — Private Access</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261205-2" />
+    <link rel="stylesheet" href="styles.css?v=20261205-3" />
   </head>
   <body>
     <main class="landing">
@@ -188,6 +188,27 @@
         <h2 id="checkout-title">—</h2>
         <p class="checkout-fee-note">Processing fee added to payment.</p>
         <div class="checkout-slot" aria-label="Secure checkout">
+          <form class="snapchat-step" id="snapchat-step" novalidate>
+            <p class="snapchat-step__prompt">Drop your Snapchat so I know it’s you</p>
+            <p class="snapchat-step__sub">I’ll use this to match your payment once you’re locked in.</p>
+            <div class="snapchat-step__input-wrap">
+              <span class="snapchat-step__at" aria-hidden="true">@</span>
+              <input
+                type="text"
+                id="snapchat-handle"
+                class="snapchat-step__input"
+                placeholder="your_snapchat"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                maxlength="16"
+                aria-label="Your Snapchat username"
+              />
+            </div>
+            <p class="snapchat-step__hint" id="snapchat-hint" aria-live="polite"></p>
+            <button class="checkout-submit" id="snapchat-continue" type="submit">Continue to Payment</button>
+          </form>
+
           <form class="checkout-form" id="checkout-form" hidden>
             <div id="payment-element"></div>
             <button class="checkout-submit" type="submit">Lock In My Spot</button>
@@ -196,6 +217,6 @@
       </aside>
     </div>
 
-    <script type="module" src="scripts/app.js?v=20261205-2"></script>
+    <script type="module" src="scripts/app.js?v=20261205-3"></script>
   </body>
 </html>

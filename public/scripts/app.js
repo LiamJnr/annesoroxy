@@ -1,6 +1,6 @@
-import { createCheckoutController } from "./checkout-controller.js?v=20261205-2";
+import { createCheckoutController } from "./checkout-controller.js?v=20261205-3";
 import { paymentOptions, stripeAppearance } from "./config.js?v=20261205-2";
-import { createCheckoutUi } from "./checkout-ui.js?v=20261205-2";
+import { createCheckoutUi } from "./checkout-ui.js?v=20261205-3";
 import { initMediaCarousel } from "./carousel.js?v=20261205-2";
 
 const ui = createCheckoutUi();
@@ -288,6 +288,10 @@ ui.backdrop?.addEventListener("click", () => checkout.close());
 ui.closeButton.addEventListener("click", () => checkout.close());
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") checkout.close();
+});
+ui.snapchatForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  checkout.submitSnapchat();
 });
 ui.form.addEventListener("submit", (event) => {
   event.preventDefault();
