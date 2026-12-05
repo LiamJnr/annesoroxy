@@ -1,6 +1,5 @@
 -- Remove the retired local checkout-capacity tracker and its audit history.
--- Payment availability is governed by HandyPay and the PAYMENTS_ENABLED
--- environment variable instead.
+-- Payment availability is governed by HandyPay.
 PRAGMA foreign_keys = OFF;
 
 CREATE TABLE payment_offerings_new (

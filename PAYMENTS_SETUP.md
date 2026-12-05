@@ -9,7 +9,6 @@ This project includes `POST /api/payment-intent` as a Cloudflare Pages Function.
 3. Copy `wrangler.example.jsonc` to `wrangler.jsonc`, then replace the placeholder database ID. If Cloudflare Pages is already configured in the dashboard, instead add a D1 binding named `PAYMENTS_DB` there and do not add a Wrangler config until you have imported the existing configuration.
 4. In Cloudflare Pages > Settings > Variables and Secrets, add `HANDYPAY_API_KEY` as an encrypted secret for both Preview and Production. Never place it in a client-side file.
 5. Keep each payment type inactive until its price and currency are confirmed. Set `active = 1` only when it should create checkout sessions.
-6. Set the encrypted Pages variable `PAYMENTS_ENABLED` to `true` only after the correct HandyPay account, key, and webhook secret are configured. Checkout is paused by default.
 
 The next client-side integration will call this endpoint only after the visitor selects an option, then use the returned `clientSecret`, `publishableKey`, and `stripeAccount` to mount the embedded checkout fields.
 

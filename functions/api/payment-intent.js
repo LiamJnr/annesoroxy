@@ -24,10 +24,6 @@ export async function onRequestOptions() {
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  if (env.PAYMENTS_ENABLED !== "true") {
-    return json({ error: "Checkout is temporarily paused while I update the site. Message me on Snapchat!" }, 503);
-  }
-
   if (!env.PAYMENTS_DB || !env.HANDYPAY_API_KEY) {
     return json({ error: "Payments are not configured yet." }, 503);
   }
