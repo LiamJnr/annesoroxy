@@ -8,6 +8,7 @@ const checkout = createCheckoutController({ ui, appearance: stripeAppearance });
 initMediaCarousel();
 
 const customToggle = document.querySelector("#custom-toggle");
+const customStatus = document.querySelector("#custom-status");
 const customTray = document.querySelector("#custom-tray");
 const customSubmit = document.querySelector("#custom-submit");
 const queueNumberEl = document.querySelector("#queue-number");
@@ -26,6 +27,7 @@ const tipSubmit = document.querySelector("#tip-submit");
 
 let isPriority = false;
 let includesPremadeAccess = false;
+let isCustomOpen = true;
 let selectedTipAmount = 25;
 let isCustomTip = false;
 const CUSTOM_BASE_PRICE = 5.0;
@@ -116,6 +118,7 @@ function openTipTray() {
 
 if (customToggle) {
   customToggle.addEventListener("click", () => {
+    if (!isCustomOpen || customToggle.disabled) return;
     selectActionCard(customToggle);
     openCustomTray();
   });
@@ -135,6 +138,7 @@ customAddOns.forEach((addOn) => {
 
 if (customSubmit) {
   customSubmit.addEventListener("click", () => {
+    if (!isCustomOpen) return;
     const selectedAddOns = [
       isPriority && "Priority push",
       includesPremadeAccess && "Pre-made access",
@@ -297,3 +301,33 @@ ui.form.addEventListener("submit", (event) => {
   event.preventDefault();
   checkout.submit();
 });
+
+function applyCustomAvailability(available) {
+  isCustomOpen = Boolean(available);
+  if (customToggle) {
+    customToggle.disabled = !isCustomOpen;
+    customToggle.setAttribute("aria-disabled", String(!isCustomOpen));
+    if (!isCustomOpen) {
+      customToggle.classList.remove("is-selected");
+      customToggle.setAttribute("aria-checked", "false");
+    }
+  }
+  if (customStatus) customStatus.hidden = isCustomOpen;
+  if (customSubmit) customSubmit.disabled = !isCustomOpen;
+  if (!isCustomOpen) closeCustomTray();
+}
+
+async function syncOfferingsAvailability() {
+  try {
+    const response = await fetch("/api/offerings", { cache: "no-store" });
+    if (!response.ok) return;
+    const payload = await response.json();
+    if (payload?.offerings && typeof payload.offerings.custom === "boolean") {
+      applyCustomAvailability(payload.offerings.custom);
+    }
+  } catch {
+    // Fail open visually; backend /api/payment-intent still enforces D1 active = 1.
+  }
+}
+
+syncOfferingsAvailability();
