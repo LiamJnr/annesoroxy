@@ -36,6 +36,11 @@ export function createCheckoutController({ ui, appearance }) {
   async function submitSnapchat() {
     if (!pendingSelection || isPreparing) return;
 
+    if (!ui.areChecksAccepted()) {
+      ui.setSnapchatError("Please check both boxes above to continue.");
+      return;
+    }
+
     const handle = ui.getSnapchatHandle();
     if (!SNAPCHAT_HANDLE_PATTERN.test(handle)) {
       ui.setSnapchatError("Enter a valid Snapchat username (3–15 letters, numbers, ., _, or -).");

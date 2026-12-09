@@ -1,6 +1,6 @@
-import { createCheckoutController } from "./checkout-controller.js?v=20261205-3";
+import { createCheckoutController } from "./checkout-controller.js?v=20261209-1";
 import { paymentOptions, stripeAppearance } from "./config.js?v=20261205-2";
-import { createCheckoutUi } from "./checkout-ui.js?v=20261205-3";
+import { createCheckoutUi } from "./checkout-ui.js?v=20261209-1";
 import { initMediaCarousel } from "./carousel.js?v=20261205-2";
 
 const ui = createCheckoutUi();

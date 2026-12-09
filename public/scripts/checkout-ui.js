@@ -9,6 +9,7 @@ export function createCheckoutUi() {
   const snapchatForm = document.querySelector("#snapchat-step");
   const snapchatInput = document.querySelector("#snapchat-handle");
   const snapchatHint = document.querySelector("#snapchat-hint");
+  const snapchatChecks = Array.from(document.querySelectorAll("[data-snapchat-confirm]"));
   const snapchatContinue = document.querySelector("#snapchat-continue");
   const turnstileSlot = document.querySelector("#turnstile-slot");
   const form = document.querySelector("#checkout-form");
@@ -100,6 +101,19 @@ export function createCheckoutUi() {
     if (message) snapchatInput?.focus();
   }
 
+  function areChecksAccepted() {
+    return snapchatChecks.length === 0 || snapchatChecks.every((box) => box.checked);
+  }
+
+  function syncContinueState() {
+    if (!snapchatContinue) return;
+    snapchatContinue.disabled = !areChecksAccepted();
+  }
+
+  snapchatChecks.forEach((box) => {
+    box.addEventListener("change", syncContinueState);
+  });
+
   return {
     backdrop,
     closeButton,
@@ -122,10 +136,11 @@ export function createCheckoutUi() {
     showSnapchatStep() {
       removeStatus();
       if (snapchatHint) snapchatHint.textContent = "";
+      snapchatChecks.forEach((box) => { box.checked = false; });
       if (snapchatContinue) {
-        snapchatContinue.disabled = false;
         snapchatContinue.textContent = "Continue to Payment";
       }
+      syncContinueState();
       if (snapchatForm) snapchatForm.hidden = false;
       if (form) form.hidden = true;
       renderTurnstile();
@@ -137,16 +152,18 @@ export function createCheckoutUi() {
     getSnapchatHandle() {
       return (snapchatInput?.value || "").trim().replace(/^@+/, "");
     },
+    areChecksAccepted,
     getTurnstileToken() { return turnstileToken; },
     resetTurnstile,
     setSnapchatError,
     setSnapchatLoading(isLoading) {
       if (!snapchatContinue) return;
-      snapchatContinue.disabled = isLoading;
       if (isLoading) {
+        snapchatContinue.disabled = true;
         snapchatContinue.innerHTML = `<span class="button-spinner-wrap">${SPINNER_SVG}</span><span>Getting things ready…</span>`;
       } else {
         snapchatContinue.textContent = "Continue to Payment";
+        syncContinueState();
       }
     },
     setStatus(message, isError = false) {

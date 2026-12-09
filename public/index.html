@@ -7,7 +7,7 @@
     <title>Roxy — Private Access</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261205-8" />
+    <link rel="stylesheet" href="styles.css?v=20261209-1" />
   </head>
   <body>
     <main class="landing">
@@ -192,8 +192,10 @@
           <p class="checkout-panel__eyebrow">PRIVATE ACCESS</p>
           <button class="checkout-panel__close" type="button" aria-label="Close payment selection">×</button>
         </div>
-        <h2 id="checkout-title">—</h2>
-        <p class="checkout-fee-note">Processing fee added to payment.</p>
+        <div class="checkout-summary">
+          <h2 id="checkout-title">—</h2>
+          <p class="checkout-fee-note">Processing fee added at checkout.</p>
+        </div>
         <div class="checkout-slot" aria-label="Secure checkout">
           <form class="snapchat-step" id="snapchat-step" novalidate>
             <p class="snapchat-step__prompt">Drop your Snapchat so I know it’s you</p>
@@ -212,9 +214,19 @@
                 aria-label="Your Snapchat username"
               />
             </div>
+            <div class="snapchat-checks">
+              <label class="snapchat-check">
+                <input type="checkbox" class="snapchat-check__input" data-snapchat-confirm />
+                <span>I’m ready to complete my payment right now.</span>
+              </label>
+              <label class="snapchat-check">
+                <input type="checkbox" class="snapchat-check__input" data-snapchat-confirm />
+                <span>I’ve entered my real Snapchat handle.</span>
+              </label>
+            </div>
             <p class="snapchat-step__hint" id="snapchat-hint" aria-live="polite"></p>
             <div class="turnstile-slot" id="turnstile-slot" aria-label="Security check"></div>
-            <button class="checkout-submit" id="snapchat-continue" type="submit">Continue to Payment</button>
+            <button class="checkout-submit" id="snapchat-continue" type="submit" disabled>Continue to Payment</button>
           </form>
 
           <form class="checkout-form" id="checkout-form" hidden>
@@ -225,6 +237,6 @@
       </aside>
     </div>
 
-    <script type="module" src="scripts/app.js?v=20261205-8"></script>
+    <script type="module" src="scripts/app.js?v=20261209-1"></script>
   </body>
 </html>
