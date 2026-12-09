@@ -226,7 +226,7 @@ export async function onRequestPost(context) {
         // direct charges. Platform mode returns no connected-account ID.
         charge_scope: "platform",
         pass_fees_to_customer: true,
-        description: finalLabel,
+        description: `${finalLabel} — @${rawHandle}`,
         metadata: {
           reservation_id: reservationId,
           payment_type: offering.payment_type,
