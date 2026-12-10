@@ -7,7 +7,7 @@
     <title>Roxy — Private Access</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261209-1" />
+    <link rel="stylesheet" href="styles.css?v=20261209-2" />
   </head>
   <body>
     <main class="landing">
@@ -194,12 +194,13 @@
         </div>
         <div class="checkout-summary">
           <h2 id="checkout-title">—</h2>
-          <p class="checkout-fee-note">Processing fee added at checkout.</p>
+          <p class="checkout-price" id="checkout-price" hidden></p>
+          <p class="checkout-fee-note">Plus processing fee</p>
         </div>
         <div class="checkout-slot" aria-label="Secure checkout">
           <form class="snapchat-step" id="snapchat-step" novalidate>
             <p class="snapchat-step__prompt">Drop your Snapchat so I know it’s you</p>
-            <p class="snapchat-step__sub">I’ll use this to match your payment once you’re locked in.</p>
+            <p class="snapchat-step__sub">I’ll use this to confirm it’s you once you’re in.</p>
             <div class="snapchat-step__input-wrap">
               <span class="snapchat-step__at" aria-hidden="true">@</span>
               <input
@@ -237,6 +238,6 @@
       </aside>
     </div>
 
-    <script type="module" src="scripts/app.js?v=20261209-1"></script>
+    <script type="module" src="scripts/app.js?v=20261209-2"></script>
   </body>
 </html>

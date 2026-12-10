@@ -4,6 +4,7 @@ export function createCheckoutUi() {
   const modal = document.querySelector("#checkout-modal");
   const backdrop = document.querySelector("#checkout-backdrop");
   const title = document.querySelector("#checkout-title");
+  const priceEl = document.querySelector("#checkout-price");
   const closeButton = document.querySelector(".checkout-panel__close");
   const slot = document.querySelector(".checkout-slot");
   const snapchatForm = document.querySelector("#snapchat-step");
@@ -120,7 +121,14 @@ export function createCheckoutUi() {
     snapchatForm,
     form,
     paymentElementTarget,
-    setPanelTitle(value) { title.textContent = value; },
+    setPanelTitle(value) {
+      const [heading, detail] = String(value || "").split(" — ");
+      title.textContent = heading || "—";
+      if (priceEl) {
+        priceEl.textContent = detail || "";
+        priceEl.hidden = !detail;
+      }
+    },
     openPanel() {
       modal?.classList.add("is-open");
       modal?.setAttribute("aria-hidden", "false");

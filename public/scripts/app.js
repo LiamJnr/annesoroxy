@@ -1,6 +1,6 @@
 import { createCheckoutController } from "./checkout-controller.js?v=20261209-1";
 import { paymentOptions, stripeAppearance } from "./config.js?v=20261205-2";
-import { createCheckoutUi } from "./checkout-ui.js?v=20261209-1";
+import { createCheckoutUi } from "./checkout-ui.js?v=20261209-2";
 import { initMediaCarousel } from "./carousel.js?v=20261205-2";
 
 const ui = createCheckoutUi();
@@ -145,8 +145,8 @@ if (customSubmit) {
     ].filter(Boolean);
     const total = CUSTOM_BASE_PRICE + (isPriority ? 16.99 : 0) + (includesPremadeAccess ? 10 : 0);
     const label = selectedAddOns.length
-      ? `Request custom content — ${selectedAddOns.join(" + ")} ($${total.toFixed(2)})`
-      : `Request custom content ($${total.toFixed(2)})`;
+      ? `Custom Content Request (${selectedAddOns.join(" + ")}) — $${total.toFixed(2)}`
+      : `Custom Content Request — $${total.toFixed(2)}`;
     checkout.select("custom", label, {
       priority: isPriority,
       premadeAccess: includesPremadeAccess,
@@ -271,7 +271,7 @@ syncTipThumb();
 if (tipSubmit) {
   tipSubmit.addEventListener("click", () => {
     if (tipSubmit.disabled || !selectedTipAmount || selectedTipAmount < 5 || selectedTipAmount > 1000) return;
-    checkout.select("tip", `Leave a little something ($${selectedTipAmount})`, {
+    checkout.select("tip", `Leave a little something — $${selectedTipAmount}`, {
       amount: selectedTipAmount * 100,
       triggerButton: tipSubmit,
     });
