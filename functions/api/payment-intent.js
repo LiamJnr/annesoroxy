@@ -2,7 +2,7 @@ const HANDYPAY_PAYMENT_INTENTS_URL = "https://api.handypay.me/api/v1/payment-int
 const VALID_PAYMENT_TYPES = new Set(["custom", "tip", "house_1mo", "promo_3mo", "promo_5mo"]);
 const CUSTOM_CONTENT_BASE_AMOUNT_CENTS = 500;
 const PASS_OFFERINGS = {
-  house_1mo: { payment_type: "house_1mo", label: "Join Roxanne’s House (1 Month)", amount_cents: 899, currency: "usd" },
+  house_1mo: { payment_type: "house_1mo", label: "Join Roxanne’s House (1 Month)", amount_cents: 999, currency: "usd" },
   promo_3mo: { payment_type: "promo_3mo", label: "Holidays Promo (3 Months)", amount_cents: 1999, currency: "usd" },
   promo_5mo: { payment_type: "promo_5mo", label: "Holidays Promo (5 Months)", amount_cents: 3999, currency: "usd" },
 };
@@ -225,7 +225,10 @@ export async function onRequestPost(context) {
         // This live account accepts HandyPay destination payments rather than
         // direct charges. Platform mode returns no connected-account ID.
         charge_scope: "platform",
-        pass_fees_to_customer: true,
+        // Prices shown on the site are the complete customer total. HandyPay
+        // deducts its processing charge from this amount instead of adding a
+        // surprise fee at the end of checkout.
+        pass_fees_to_customer: false,
         description: `${finalLabel} — @${rawHandle}`,
         metadata: {
           reservation_id: reservationId,

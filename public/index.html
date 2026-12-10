@@ -7,7 +7,7 @@
     <title>Roxy — Private Access</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261209-2" />
+    <link rel="stylesheet" href="styles.css?v=20261209-6" />
   </head>
   <body>
     <main class="landing">
@@ -42,7 +42,7 @@
                 </span>
                 <span class="promo-pill__label">Join Roxanne’s House</span>
               </span>
-              <span class="promo-pill__price">$8.99<small>/1mo</small></span>
+              <span class="promo-pill__price"></span>
             </button>
 
             <button class="promo-pill promo-pill--red" type="button" data-payment-type="promo_3mo">
@@ -58,7 +58,7 @@
                 </span>
                 <span class="promo-pill__label">Holidays Promo</span>
               </span>
-              <span class="promo-pill__price">$19.99<small>/3mo</small></span>
+              <span class="promo-pill__price"></span>
             </button>
 
             <button class="promo-pill promo-pill--red" type="button" data-payment-type="promo_5mo">
@@ -74,7 +74,7 @@
                 </span>
                 <span class="promo-pill__label">Holidays Promo</span>
               </span>
-              <span class="promo-pill__price">$39.99<small>/5mo</small></span>
+              <span class="promo-pill__price"></span>
             </button>
           </div>
 
@@ -194,8 +194,10 @@
         </div>
         <div class="checkout-summary">
           <h2 id="checkout-title">—</h2>
-          <p class="checkout-price" id="checkout-price" hidden></p>
-          <p class="checkout-fee-note">Plus processing fee</p>
+          <p class="checkout-price" id="checkout-price" hidden>
+            <s class="checkout-regular-price" id="checkout-regular-price" hidden></s>
+            <span id="checkout-current-price"></span>
+          </p>
         </div>
         <div class="checkout-slot" aria-label="Secure checkout">
           <form class="snapchat-step" id="snapchat-step" novalidate>
@@ -238,6 +240,6 @@
       </aside>
     </div>
 
-    <script type="module" src="scripts/app.js?v=20261209-2"></script>
+    <script type="module" src="scripts/app.js?v=20261209-6"></script>
   </body>
 </html>

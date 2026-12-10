@@ -5,6 +5,8 @@ export function createCheckoutUi() {
   const backdrop = document.querySelector("#checkout-backdrop");
   const title = document.querySelector("#checkout-title");
   const priceEl = document.querySelector("#checkout-price");
+  const regularPriceEl = document.querySelector("#checkout-regular-price");
+  const currentPriceEl = document.querySelector("#checkout-current-price");
   const closeButton = document.querySelector(".checkout-panel__close");
   const slot = document.querySelector(".checkout-slot");
   const snapchatForm = document.querySelector("#snapchat-step");
@@ -121,11 +123,22 @@ export function createCheckoutUi() {
     snapchatForm,
     form,
     paymentElementTarget,
-    setPanelTitle(value) {
+    setPanelTitle(value, regularAmountCents) {
       const [heading, detail] = String(value || "").split(" — ");
       title.textContent = heading || "—";
+      if (regularPriceEl) {
+        if (regularAmountCents) {
+          regularPriceEl.textContent = `$${(regularAmountCents / 100).toFixed(2)}`;
+          regularPriceEl.hidden = false;
+        } else {
+          regularPriceEl.textContent = "";
+          regularPriceEl.hidden = true;
+        }
+      }
+      if (currentPriceEl) {
+        currentPriceEl.textContent = detail || "";
+      }
       if (priceEl) {
-        priceEl.textContent = detail || "";
         priceEl.hidden = !detail;
       }
     },

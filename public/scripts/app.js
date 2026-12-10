@@ -1,11 +1,27 @@
-import { createCheckoutController } from "./checkout-controller.js?v=20261209-1";
-import { paymentOptions, stripeAppearance } from "./config.js?v=20261205-2";
-import { createCheckoutUi } from "./checkout-ui.js?v=20261209-2";
+import { createCheckoutController } from "./checkout-controller.js?v=20261209-6";
+import { paymentOffers, paymentOptions, stripeAppearance } from "./config.js?v=20261209-3";
+import { createCheckoutUi } from "./checkout-ui.js?v=20261209-6";
 import { initMediaCarousel } from "./carousel.js?v=20261205-2";
 
 const ui = createCheckoutUi();
 const checkout = createCheckoutController({ ui, appearance: stripeAppearance });
 initMediaCarousel();
+
+const currencyFormatter = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+document.querySelectorAll("[data-payment-type]").forEach((button) => {
+  const offer = paymentOffers[button.dataset.paymentType];
+  const price = button.querySelector(".promo-pill__price");
+  if (!offer || !price) return;
+  const regularPrice = document.createElement("s");
+  regularPrice.className = "promo-pill__regular-price";
+  regularPrice.textContent = currencyFormatter.format(offer.regularAmountCents / 100);
+  const currentPrice = document.createElement("span");
+  currentPrice.className = "promo-pill__current-price";
+  currentPrice.textContent = currencyFormatter.format(offer.amountCents / 100);
+  const duration = document.createElement("small");
+  duration.textContent = `/${offer.duration.replace(" Month", "mo")}`;
+  price.replaceChildren(regularPrice, currentPrice, duration);
+});
 
 const customToggle = document.querySelector("#custom-toggle");
 const customStatus = document.querySelector("#custom-status");
@@ -284,7 +300,10 @@ document.querySelectorAll("[data-payment-type]").forEach((button) => {
     closeTipTray();
     closeCustomTray();
     const paymentType = button.dataset.paymentType;
-    checkout.select(paymentType, paymentOptions[paymentType], { triggerButton: button });
+    checkout.select(paymentType, paymentOptions[paymentType], {
+      triggerButton: button,
+      regularAmountCents: paymentOffers[paymentType]?.regularAmountCents,
+    });
   });
 });
 

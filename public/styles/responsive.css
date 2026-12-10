@@ -13,7 +13,32 @@
   }
 
   .promo-pill__price {
-    font-size: 0.94rem;
+    font-size: 0.88rem;
+  }
+
+  .promo-pill__regular-price {
+    margin-right: 0.28rem;
+    font-size: 0.64rem;
+  }
+
+  .promo-pill__price small {
+    font-size: 0.64rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .promo-pill {
+    gap: 0.5rem;
+    padding: 0.36rem 0.85rem 0.36rem 0.38rem;
+    font-size: 0.75rem;
+  }
+
+  .promo-pill__lead {
+    gap: 0.55rem;
+  }
+
+  .promo-pill__price {
+    font-size: 0.84rem;
   }
 }
 

@@ -142,10 +142,20 @@ h1 em {
 }
 
 .promo-pill__price {
+  display: inline-flex;
+  align-items: baseline;
+  flex-shrink: 0;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+.promo-pill__regular-price {
+  margin-right: 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 400;
+  opacity: 0.78;
 }
 
 .promo-pill__price small {

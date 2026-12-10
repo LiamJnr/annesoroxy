@@ -23,11 +23,11 @@ export function createCheckoutController({ ui, appearance }) {
     if (isPreparing) return;
 
     attempt += 1;
-    const { triggerButton: _triggerButton, ...apiOptions } = options;
+    const { triggerButton: _triggerButton, regularAmountCents, ...apiOptions } = options;
     pendingSelection = { paymentType, label, apiOptions };
 
     clearMountedCheckout();
-    ui.setPanelTitle(label);
+    ui.setPanelTitle(label, regularAmountCents);
     ui.setSubmitLabel(paymentType === "tip" ? "Send Love" : "Lock In My Spot");
     ui.openPanel();
     ui.showSnapchatStep();
